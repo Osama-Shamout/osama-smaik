@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Osama Smaik — Architecture Portfolio</title>
 <meta name="description" content="Architecture portfolio of Osama Smaik, architectural designer in Amman, Jordan. Leaf through the book: BIM design, interiors, villas and commercial projects.">
-<meta name="theme-color" content="#120d0a">
+<meta name="theme-color" content="#1d1817">
 <meta property="og:title" content="Osama Smaik — Architecture Portfolio">
 <meta property="og:description" content="Leaf through the architecture portfolio of Osama Smaik, Amman, Jordan.">
 <meta property="og:image" content="https://osama-smaik.web.app/og.jpg">
@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="tex/wood.webp">
+<link rel="preload" as="image" href="tex/paper.webp">
 <style>
   :root{
     --ink:#f1ebe0; --muted:rgba(241,235,224,.58); --faint:rgba(241,235,224,.16);
-    --gold:#c9a46a; --bg:#120d0a;
+    --gold:#c2a27c; --bg:#1d1817;
     --ease:cubic-bezier(.22,1,.36,1);
     --mono:"IBM Plex Mono",ui-monospace,monospace;
   }
@@ -28,31 +28,33 @@
     font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 
   /* ---------- the desk: walnut, lit by a warm lamp from the top-left ---------- */
-  #desk{position:fixed;inset:0;z-index:0;background:url(tex/wood.webp) center/760px auto repeat,#2a1a10}
+  #desk{position:fixed;inset:0;z-index:0;background:#2a2321}
+  /* matte mocha desk (the colour of the book's dark sheets), a fine paper tooth, a warm lamp */
+  #desk::before{content:"";position:absolute;inset:0;background:url(tex/paper.webp) center/360px auto repeat;mix-blend-mode:overlay;opacity:.35}
   #desk::after{content:"";position:absolute;inset:0;
     background:
-      radial-gradient(ellipse 70% 65% at 34% 26%, rgba(255,205,140,.24), transparent 66%),
-      radial-gradient(ellipse 120% 100% at 50% 45%, transparent 45%, rgba(10,5,2,.84) 100%),
-      linear-gradient(rgba(20,10,4,.18),rgba(20,10,4,.18))}
+      radial-gradient(ellipse 70% 62% at 36% 28%, rgba(255,226,186,.13), transparent 68%),
+      radial-gradient(ellipse 120% 100% at 50% 45%, transparent 42%, rgba(12,9,8,.78) 100%)}
 
   #stage{position:fixed;left:0;right:0;top:clamp(66px,10vh,96px);bottom:clamp(96px,13vh,122px);z-index:1;
     display:flex;align-items:center;justify-content:center}
-  /* green leather desk mat: gold-tooled border, cream stitching, a faint embossed 5 cm grid */
-  #pad{position:absolute;border-radius:16px;pointer-events:none;--c:20px;
+  /* drafting mat: centimetre grid, 5 cm major lines, ruler numbers, all in the book's ivory on mocha */
+  #pad{position:absolute;border-radius:10px;pointer-events:none;--c:20px;
     background:
-      linear-gradient(90deg,rgba(0,0,0,.16) 0 1px,rgba(255,255,255,.035) 1px 2px,transparent 2px) calc(var(--ox) - .5px) 0/calc(var(--c)*5) 100%,
-      linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,rgba(255,255,255,.035) 1px 2px,transparent 2px) 0 calc(var(--oy) - .5px)/100% calc(var(--c)*5),
-      url(tex/leather-green.webp) center/560px auto repeat,#1b3328;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.35),
-      0 3px 0 #0f1d16,0 30px 60px -10px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.5)}
-  #pad::before{content:"";position:absolute;inset:9px;border-radius:10px;
-    border:1.5px dashed rgba(236,222,190,.5);filter:drop-shadow(0 1px 0 rgba(0,0,0,.55))}
-  #pad::after{content:"";position:absolute;inset:18px;border-radius:5px;
-    box-shadow:0 0 0 1px rgba(214,178,110,.55),0 0 0 4px transparent,0 0 0 5px rgba(214,178,110,.32),inset 0 1px 0 rgba(0,0,0,.4);
-    background:radial-gradient(ellipse 70% 80% at 34% 26%,rgba(255,225,170,.12),transparent 70%)}
-  #pad .nums{display:none;position:absolute;inset:0;font-family:var(--mono);font-size:max(7px,calc(var(--c)*.36));color:rgba(255,255,255,.45);letter-spacing:0}
+      linear-gradient(90deg,rgba(239,233,220,.17) 0 1px,transparent 1px) calc(var(--ox) - .5px) 0/calc(var(--c)*5) 100%,
+      linear-gradient(0deg,rgba(239,233,220,.17) 0 1px,transparent 1px) 0 calc(var(--oy) - .5px)/100% calc(var(--c)*5),
+      linear-gradient(90deg,rgba(239,233,220,.065) 0 1px,transparent 1px) calc(var(--ox) - .5px) 0/var(--c) 100%,
+      linear-gradient(0deg,rgba(239,233,220,.065) 0 1px,transparent 1px) 0 calc(var(--oy) - .5px)/100% var(--c),
+      radial-gradient(ellipse 80% 90% at 34% 26%,rgba(255,236,210,.07),transparent 70%),
+      #3a3230;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 4px rgba(0,0,0,.35),
+      0 2px 0 #241e1c,0 26px 50px -12px rgba(0,0,0,.6),0 6px 14px rgba(0,0,0,.4)}
+  #pad::before{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:url(tex/paper.webp) center/300px auto repeat;mix-blend-mode:soft-light;opacity:.45}
+  #pad::after{content:"";position:absolute;inset:calc(var(--c)*.9);border:1px solid rgba(239,233,220,.3);border-radius:2px}
+  #pad .nums{position:absolute;inset:0;font-family:var(--mono);font-size:max(7px,calc(var(--c)*.36));color:rgba(239,233,220,.5);letter-spacing:0}
   #pad .nums span{position:absolute;transform:translate(-50%,-50%)}
-  #pad .ang{display:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #pad .ang{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 
   /* drafting tools lying on the desk (decoration) */
   .tool{position:absolute;pointer-events:none;filter:drop-shadow(0 calc(var(--c)*.4) calc(var(--c)*.3) rgba(0,0,0,.5))}
@@ -62,10 +64,10 @@
   #book{width:100%;height:100%}
   .case,.edge,.floor{position:absolute;pointer-events:none;opacity:0}
   .floor{border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(8px)}
-  /* linen-bound boards behind the paper */
+  /* ivory boards, the same paper as the cover */
   .case{border-radius:6px;
-    background:linear-gradient(90deg,rgba(255,255,255,.06),transparent 6%,transparent 94%,rgba(255,255,255,.05)),url(tex/linen.webp) center/260px auto repeat,#2a2622;
-    box-shadow:0 0 0 1px rgba(0,0,0,.55),0 2px 0 #1b1815,0 4px 0 #141210,0 5px 0 rgba(0,0,0,.6),0 34px 50px -16px rgba(0,0,0,.9),0 12px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 2px rgba(255,255,255,.03)}
+    background:url(tex/paper.webp) center/380px auto repeat,#e6dfd2;background-blend-mode:multiply;
+    box-shadow:0 0 0 1px rgba(60,45,35,.25),0 1px 0 #cfc6b6,0 2px 0 #bfb5a3,0 3px 0 #a99e8b,0 26px 44px -16px rgba(0,0,0,.75),0 10px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7)}
   /* the page block's edge: many fine sheets */
   .edge{background:
       linear-gradient(180deg,rgba(255,255,255,.18),transparent 30%,rgba(0,0,0,.12)),
@@ -108,19 +110,19 @@
   .brand span{display:block;margin-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
   .actions{display:flex;gap:6px}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-  .glass{background:rgba(20,14,10,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  .glass{background:rgba(29,24,23,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
     box-shadow:inset 0 0 0 1px rgba(241,235,224,.13),0 4px 14px rgba(0,0,0,.3)}
   .ic{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
     transition:background-color .2s var(--ease),scale .16s var(--ease),opacity .2s}
   .ic::before{content:"";position:absolute;inset:-4px}
-  .ic:hover{background:rgba(60,44,32,.6)}
+  .ic:hover{background:rgba(70,58,54,.6)}
   .ic:active{scale:.96}
   .ic:disabled{opacity:.25;cursor:default}
   .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   .pill{height:40px;border-radius:20px;padding:0 16px 0 12px;display:flex;align-items:center;gap:8px;
     font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
     transition:background-color .2s var(--ease),scale .16s var(--ease)}
-  .pill:hover{background:rgba(60,44,32,.6)} .pill:active{scale:.96}
+  .pill:hover{background:rgba(70,58,54,.6)} .pill:active{scale:.96}
   .pill svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round}
 
   footer.ui{left:0;right:0;bottom:0;padding:0 clamp(14px,3vw,36px) max(16px,env(safe-area-inset-bottom));
@@ -150,14 +152,14 @@
 
   #menu{position:fixed;z-index:30;top:max(64px,calc(env(safe-area-inset-top) + 56px));right:clamp(16px,3vw,36px);
     width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 200px);overflow:auto;border-radius:16px;padding:8px;
-    background:rgba(24,17,12,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    background:rgba(33,27,26,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
     box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55);
     opacity:0;translate:0 -6px;pointer-events:none;transition:opacity .22s var(--ease),translate .22s var(--ease)}
   #menu.open{opacity:1;translate:0 0;pointer-events:auto}
   #menu button{width:100%;display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;gap:8px;text-align:left;
     padding:11px 10px;border-radius:8px;transition:background-color .15s}
   #menu button:hover,#menu button:focus-visible{background:rgba(255,255,255,.07);outline:none}
-  #menu button.on{background:rgba(201,164,106,.16)}
+  #menu button.on{background:rgba(194,162,124,.16)}
   #menu .n{font-family:var(--mono);font-size:11px;color:var(--gold)}
   #menu .t{font-size:13px;letter-spacing:.02em;text-wrap:balance}
   #menu .p{font-family:var(--mono);font-size:10px;color:var(--muted)}
@@ -184,7 +186,7 @@
     .ic.big{width:44px;height:44px}
     .chap{font-size:11px;letter-spacing:.1em}
     .tb-row{flex-direction:column;align-items:center;gap:2px}
-    #pad{border-radius:12px} #pad::before{inset:6px} #pad::after{inset:12px}
+    #pad{border-radius:8px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -224,7 +226,8 @@
   </div>
   <div id="shift">
     <div class="floor" id="floor"></div>
-    <div class="case" id="case"></div>
+    <div class="case" id="caseL"></div>
+    <div class="case" id="caseR"></div>
     <div class="edge l" id="edgeL"></div>
     <div class="edge r" id="edgeR"></div>
     <div id="book"></div>
@@ -249,8 +252,8 @@
   <div class="imgs" id="zimgs"></div>
 </div>
 
-<script src="vendor/gsap.min.js?v=9"></script>
-<script src="vendor/page-flip.browser.js?v=9"></script>
+<script src="vendor/gsap.min.js?v=10"></script>
+<script src="vendor/page-flip.browser.js?v=10"></script>
 <script>
 (() => {
   const N = 80, S = 40;                 // 80 pages, 40 spreads (+ the closed cover)
@@ -287,6 +290,14 @@
     const ox = Math.round(c * .9), oy = Math.round(c * .9);
     padEl.style.setProperty('--c', c + 'px');
     padEl.style.setProperty('--ox', ox + 'px'); padEl.style.setProperty('--oy', oy + 'px');
+    let n = '';
+    for (let k = 0, x = ox; x < W - c * .5; k += 5, x += 5 * c) n += `<span style="left:${x}px;top:${oy * .48}px">${k}</span>`;
+    for (let k = 5, y = oy + 5 * c; y < H - c * .5; k += 5, y += 5 * c) n += `<span style="left:${ox * .45}px;top:${y}px">${k}</span>`;
+    $('nums').innerHTML = n;
+    const L = Math.min(W, H) * .5, a = 'stroke="rgba(239,233,220,.16)" stroke-width="1" fill="none"';
+    $('ang').innerHTML = `<path d="M${ox} ${H - oy} l${L} ${-L}" ${a}/><path d="M${ox} ${H - oy} l${L * .58} ${-L}" ${a}/>
+      <path d="M${ox + L * .35} ${H - oy} A${L * .35} ${L * .35} 0 0 0 ${ox + L * .35 * .707} ${H - oy - L * .35 * .707}" ${a}/>
+      <text x="${ox + L * .37}" y="${H - oy - L * .1}" fill="rgba(239,233,220,.4)" font-family="IBM Plex Mono" font-size="${Math.max(7, c * .34)}">45°</text>`;
     placeTools(W, H, c, narrow);
   }
   function svgScale(len) {      // triangular architect's scale ruler, 1:100 / 1:50 faces
@@ -304,7 +315,7 @@
       <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f2ee"/><stop offset=".55" stop-color="#d9dbd5"/><stop offset=".56" stop-color="#b9bcb6"/><stop offset="1" stop-color="#9da19b"/></linearGradient></defs>
       <rect x="0" y="0" width="${len}" height="50" rx="2" fill="url(#sg)"/>
       <rect x="0" y="0" width="${len}" height="1.2" fill="#fff" opacity=".8"/>${t}
-      <text x="${len - 18}" y="24" font-size="8" text-anchor="end" fill="#c0392b" font-family="IBM Plex Mono" font-weight="500">1:100</text>
+      <text x="${len - 18}" y="24" font-size="8" text-anchor="end" fill="#8a6a4a" font-family="IBM Plex Mono" font-weight="500">1:100</text>
       <text x="${len - 18}" y="37" font-size="7" text-anchor="end" fill="#3a3f3d" font-family="IBM Plex Mono">1:50  m</text></svg>`;
   }
   const svgPencil = () => `<svg viewBox="0 0 400 20"><defs>
@@ -314,7 +325,7 @@
       <rect x="0" y="4" width="22" height="12" rx="3" fill="url(#pm)"/>
       <rect x="6" y="1.5" width="70" height="3" rx="1.5" fill="url(#pm)"/>
       <rect x="20" y="3" width="250" height="14" rx="2" fill="url(#pb)"/>
-      <rect x="226" y="3" width="6" height="14" fill="#c0392b"/>
+      <rect x="226" y="3" width="6" height="14" fill="#a98863"/>
       <rect x="270" y="3.6" width="78" height="12.8" fill="url(#pm)"/><rect x="270" y="3.6" width="78" height="12.8" fill="url(#kn)"/>
       <path d="M348 3.6 L384 8.6 L384 11.4 L348 16.4Z" fill="url(#pm)"/>
       <rect x="384" y="9.2" width="14" height="1.6" fill="#6d7173"/><rect x="396" y="9.4" width="4" height="1.2" fill="#2a2a2a"/></svg>`;
@@ -410,7 +421,7 @@
   let ac = null, master = null; const buf = {};
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    master = ac.createGain(); master.gain.value = .5;
+    master = ac.createGain(); master.gain.value = .25;
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 8500;   // soft, papery, no hiss
     master.connect(lp).connect(ac.destination);
     SND.forEach(n => fetch(`sound/${n}.mp3?v=9`).then(r => r.arrayBuffer())
@@ -447,32 +458,43 @@
   });
   pf.loadFromHTML(document.querySelectorAll('#book .page'));
 
-  const caseEl = $('case'), eL = $('edgeL'), eR = $('edgeR'), floor = $('floor');
+  const caseL = $('caseL'), caseR = $('caseR'), eL = $('edgeL'), eR = $('edgeR'), floor = $('floor');
   const range = $('range'), chapEl = $('chap'), sheetEl = $('sheet'), prevB = $('prev'), nextB = $('next');
   const menu = $('menu'), mbtn = $('mbtn'), zoom = $('zoom'), zimgs = $('zimgs'), hint = $('hint');
   let cur = 0;
   const isPortrait = () => pf.getOrientation() === 'portrait';
 
+  let was = { L: false, R: true, eL: false, eR: true };
+  function part(el, key, geo, show, d, ease) {
+    if (d && show && !was[key]) {            // appears with the page that lands on it
+      gsap.killTweensOf(el); gsap.set(el, { ...geo, opacity: 0 });
+      gsap.to(el, { opacity: 1, duration: d * .2, delay: d * .8, ease: 'power1.out' });
+    } else if (d && !show && was[key]) {     // leaves with the page that lifts off it
+      gsap.killTweensOf(el);
+      gsap.to(el, { opacity: 0, duration: Math.min(.25, d * .25), ease: 'power1.in' });
+    } else gsap.to(el, { ...geo, opacity: show ? 1 : 0, duration: d, ease });
+    was[key] = show;
+  }
   function layout(animate, at = cur, dur = 1, ease = 'power3.inOut') {
     const r = pf.getBoundsRect(); if (!r) return;
     const portrait = isPortrait();
     document.body.classList.toggle('portrait', portrait);
-    const pw = r.pageWidth, H = r.height, top = r.top;
-    let left = r.left, width = r.width, dx = 0;
-    if (portrait) { left = r.left + pw; width = pw; }
-    else if (at === 0) { left = r.left + pw; width = pw; }
-    else if (at >= N - 1) { width = pw; }
+    const pw = r.pageWidth, H = r.height, top = r.top, spine = r.left + pw;
     const T = Math.max(4, Math.min(18, pw * .026));
     const done = at / (N - 1);
     const wl = portrait ? 0 : T * done, wr = portrait ? T * .6 : T * (1 - done);
     const d = animate && !reduce ? dur : 0;
+    const closedFront = portrait || at === 0, closedBack = !portrait && at >= N - 1;
     const showL = !portrait && at > 0, showR = at < N - 1;
-    const m = Math.max(6, pw * .024);            // board overhang: thicker covers
-    gsap.to(shift, { x: dx, duration: d, ease });
-    gsap.to(caseEl, { left: left - m - (showL ? wl : 0), top: top - m, width: width + 2 * m + (showL ? wl : 0) + (showR ? wr : 0), height: H + 2 * m, opacity: 1, duration: d, ease });
-    gsap.to(eL, { left: left - wl, top: top + 1.5, width: wl, height: H - 2, opacity: showL ? 1 : 0, duration: d, ease });
-    gsap.to(eR, { left: left + width, top: top + 1.5, width: wr, height: H - 2, opacity: showR ? 1 : 0, duration: d, ease });
-    gsap.to(floor, { left: left - width * .03, top: top + H * .88, width: width * 1.06, height: H * .2, opacity: 1, duration: d, ease });
+    const m = Math.max(6, pw * .024);            // board overhang: thick covers
+    const rx = closedFront ? spine - m : spine;
+    part(caseR, 'R', { left: rx, top: top - m, width: spine + pw + m + wr - rx, height: H + 2 * m }, showR, d, ease);
+    const lx = spine - pw - m - wl;
+    part(caseL, 'L', { left: lx, top: top - m, width: spine + (closedBack ? m : 0) - lx, height: H + 2 * m }, showL, d, ease);
+    part(eL, 'eL', { left: spine - pw - wl, top: top + 1.5, width: wl, height: H - 2 }, showL, d, ease);
+    part(eR, 'eR', { left: spine + pw, top: top + 1.5, width: wr, height: H - 2 }, showR, d, ease);
+    const fl = showL ? spine - pw : spine, fw = (showR ? spine + pw : spine) - fl;
+    gsap.to(floor, { left: fl - fw * .03, top: top + H * .88, width: fw * 1.06, height: H * .2, opacity: 1, duration: d, ease });
   }
 
   function ui() {
@@ -499,7 +521,7 @@
     if (!riffle) turnSound(ms, cover);
     else if (riffle.n % 2 === 1 || ms > 500) play(ms > 500 ? 'turn1' : 'riffle', ms > 500 ? .8 : .42, 1.05 + Math.random() * .15);
   });
-  pf.on('flip', e => { cur = e.data; if (riffle) setTimeout(riffle.step, 30); around(cur); ui(); layout(true, cur, .6); });   // no-op when the glide already got there
+  pf.on('flip', e => { cur = e.data; if (riffle) requestAnimationFrame(riffle.step); around(cur); ui(); layout(true, cur, .6); });   // no-op when the glide already got there
   let lastState = 'read';
   pf.on('changeState', e => {
     const st = e.data;
@@ -528,13 +550,13 @@
     const total = dist();
     for (let i = Math.min(cur, target); i <= Math.max(cur, target); i++) load(i, false);
     around(target);
-    const fast = reduce ? 120 : Math.max(75, Math.min(380, 2400 / total));     // a long jump still takes only ~3–4 s
+    const fast = reduce ? 120 : Math.max(42, Math.min(300, 1100 / total));     // cover to back cover in about 3 s
     const r = riffle = { n: 0, step() {
       if (riffle !== r) return;
       const left = dist();
       if (left === 0) return stopRiffle();
       const k = total - left;                       // turns done so far
-      settings.flippingTime = reduce ? 120 : k === 0 ? 720 : left === 1 ? 900 : left === 2 ? fast * 1.8 : k === 1 ? fast * 1.5 : fast;
+      settings.flippingTime = reduce ? 120 : k === 0 ? 480 : left === 1 ? 640 : left === 2 ? fast * 2 : k === 1 ? fast * 1.6 : fast;
       r.n++;
       fwd ? pf.flipNext('bottom') : pf.flipPrev('bottom');
     } };
@@ -594,7 +616,7 @@
   const lt = $('lt');
   lt.innerHTML = lt.textContent.split('').map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
   gsap.from('#lt span', { opacity: 0, y: 14, filter: 'blur(6px)', stagger: .045, duration: .9, ease: 'power3.out' });
-  const first = [`pages/${HI}/00.webp`, 'pages/lo/01.webp', 'pages/lo/02.webp', 'tex/wood.webp', 'tex/leather-green.webp', 'tex/linen.webp', 'tex/paper.webp']
+  const first = [`pages/${HI}/00.webp`, 'pages/lo/01.webp', 'pages/lo/02.webp', 'tex/paper.webp']
     .map(src => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = src; }));
   let loaded = 0; first.forEach(p => p.then(() => gsap.to('#lb', { scaleX: ++loaded / first.length, duration: .4, ease: 'power2.out' })));
   Promise.all([...first, new Promise(r => setTimeout(r, reduce ? 150 : 1000))]).then(() => {

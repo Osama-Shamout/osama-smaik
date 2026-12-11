@@ -2,9 +2,9 @@
 
 Page-curl book (StPageFlip, patched for easier drags on phones): paper bends with the mouse or finger, slow magazine-style turns, hard covers, page-block edges. GSAP for motion.
 
-Architect desk: walnut table, green leather desk mat with gold tooling and stitching, linen boards (ambientCG, CC0), SVG drafting tools (scale ruler, set square, pencil, tracing roll), see `tex/`.
+Theme from the book itself: mocha-charcoal desk, drafting mat with ivory cm grid and ruler numbers, ivory paper boards, sepia accents; SVG drafting tools (scale ruler, set square, pencil, tracing roll). Paper grain from ambientCG (CC0).
 Pages: PDF rendered to WebP in 4 sizes (`pages/xs` 256, `lo` 560, `md` 1100, `hi` 1600), streamed around the open spread.
-Sound: page turns from Pixabay (Pixabay Content License), see `sound/CREDITS.txt`. Decoded on load, one sound per turn matched to its length, 50% volume.
+Sound: page turns from Pixabay (Pixabay Content License), see `sound/CREDITS.txt`. Decoded on load, one sound per turn matched to its length, 25% volume.
 
 Rebuild pages: `pdftoppm -r 190 -png portfolio.pdf src-render/p`, `tools/make_thankyou.py`, then split spreads into halves.
 
