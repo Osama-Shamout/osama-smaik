@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Osama Smaik — Architecture Portfolio</title>
 <meta name="description" content="Architecture portfolio of Osama Smaik, architectural designer in Amman, Jordan. Leaf through the book: BIM design, interiors, villas and commercial projects.">
-<meta name="theme-color" content="#101312">
+<meta name="theme-color" content="#120d0a">
 <meta property="og:title" content="Osama Smaik — Architecture Portfolio">
 <meta property="og:description" content="Leaf through the architecture portfolio of Osama Smaik, Amman, Jordan.">
 <meta property="og:image" content="https://osama-shamout.github.io/osama-smaik/og.jpg">
@@ -15,54 +15,108 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="preload" as="image" href="tex/wood.webp">
 <style>
   :root{
-    --ink:#ece7dc; --muted:rgba(236,231,220,.5); --faint:rgba(236,231,220,.14);
-    --red:#d24b3e; --bg:#101312;
+    --ink:#f1ebe0; --muted:rgba(241,235,224,.58); --faint:rgba(241,235,224,.16);
+    --gold:#c9a46a; --bg:#120d0a;
     --ease:cubic-bezier(.22,1,.36,1);
     --mono:"IBM Plex Mono",ui-monospace,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
     font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-  canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-  canvas#gl.grab{cursor:grab} canvas#gl.grabbing{cursor:grabbing} canvas#gl.point{cursor:pointer}
 
+  /* ---------- the desk: walnut, lit by a warm lamp from the top-left ---------- */
+  #desk{position:fixed;inset:0;z-index:0;background:url(tex/wood.webp) center/720px auto repeat,#2a1a10}
+  #desk::after{content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 75% 70% at 32% 30%, rgba(255,214,160,.2), transparent 65%),
+      radial-gradient(ellipse 120% 100% at 50% 45%, transparent 45%, rgba(8,5,3,.82) 100%),
+      linear-gradient(rgba(10,6,4,.25),rgba(10,6,4,.25))}
+
+  #stage{position:fixed;left:0;right:0;top:clamp(66px,10vh,96px);bottom:clamp(96px,13vh,122px);z-index:1;
+    display:flex;align-items:center;justify-content:center}
+  /* black leather desk pad with a stitched edge */
+  #pad{position:absolute;border-radius:14px;pointer-events:none;
+    background:url(tex/leather.webp) center/520px auto repeat,#111;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 -2px 6px rgba(0,0,0,.6),
+      0 30px 60px -10px rgba(0,0,0,.7),0 8px 18px rgba(0,0,0,.5)}
+  #pad::before{content:"";position:absolute;inset:11px;border-radius:8px;
+    border:1.5px dashed rgba(201,164,106,.26);box-shadow:0 1px 0 rgba(0,0,0,.6)}
+  #pad::after{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:radial-gradient(ellipse 70% 80% at 35% 30%,rgba(255,220,170,.1),transparent 70%)}
+
+  #shift{position:relative;will-change:transform}
+  #book{width:100%;height:100%}
+  .case,.edge,.floor{position:absolute;pointer-events:none;opacity:0}
+  .floor{border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(8px)}
+  /* linen-bound boards behind the paper */
+  .case{border-radius:5px;
+    background:linear-gradient(90deg,rgba(255,255,255,.06),transparent 6%,transparent 94%,rgba(255,255,255,.05)),url(tex/linen.webp) center/260px auto repeat,#2a2622;
+    box-shadow:0 0 0 1px rgba(0,0,0,.5),0 34px 50px -16px rgba(0,0,0,.9),0 10px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+  /* the page block's edge: many fine sheets */
+  .edge{background:
+      linear-gradient(180deg,rgba(255,255,255,.18),transparent 30%,rgba(0,0,0,.12)),
+      repeating-linear-gradient(90deg,#f4efe4 0 1px,#d9d0c0 1px 2px,#ece5d8 2px 3px,#cfc5b3 3px 4px)}
+  .edge.l{border-radius:4px 0 0 4px;box-shadow:inset 7px 0 8px -6px rgba(0,0,0,.45)}
+  .edge.r{border-radius:0 4px 4px 0;box-shadow:inset -7px 0 8px -6px rgba(0,0,0,.45)}
+
+  .page{background:#f3efe6;overflow:hidden}
+  .page img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none;
+    transition:filter .5s var(--ease);background:#efebe3}
+  .page img.blur{filter:blur(6px)}
+  /* real paper grain over every printed page */
+  .page .grain{position:absolute;inset:0;pointer-events:none;background:url(tex/paper.webp) center/420px auto repeat;mix-blend-mode:multiply;opacity:.5}
+  .page::after{content:"";position:absolute;inset:0;pointer-events:none}
+  .page.lp::after{background:
+      linear-gradient(270deg,rgba(0,0,0,.32) 0,rgba(0,0,0,.1) 2.4%,rgba(255,255,255,.1) 4.5%,transparent 10%),
+      linear-gradient(90deg,rgba(0,0,0,.07),transparent 3%)}
+  .page.rp::after{background:
+      linear-gradient(90deg,rgba(0,0,0,.32) 0,rgba(0,0,0,.1) 2.4%,rgba(255,255,255,.1) 4.5%,transparent 10%),
+      linear-gradient(270deg,rgba(0,0,0,.07),transparent 3%)}
+  .portrait .page.lp::after{background:linear-gradient(90deg,rgba(0,0,0,.24) 0,rgba(0,0,0,.07) 2.5%,transparent 8%)}
+  /* covers: laminated board with a soft sheen and a hinge groove */
+  .page.hard .grain{opacity:.35}
+  .page.hard::after{background:
+      linear-gradient(90deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.05) 2.2%,rgba(255,255,255,.22) 2.8%,transparent 3.6%,transparent 96%,rgba(0,0,0,.08)),
+      linear-gradient(118deg,rgba(255,255,255,.18),transparent 38%,transparent 70%,rgba(0,0,0,.06))}
+  .page.hard.back::after{background:
+      linear-gradient(270deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.05) 2.2%,rgba(255,255,255,.2) 2.8%,transparent 3.6%),
+      linear-gradient(118deg,rgba(255,255,255,.16),transparent 40%)}
+
+  /* ---------- UI ---------- */
   .ui{position:fixed;z-index:10;pointer-events:none}
   .ui > *{pointer-events:auto}
   header.ui{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;
     padding:max(16px,env(safe-area-inset-top)) clamp(16px,3vw,36px) 0}
-  .brand{pointer-events:none}
+  .brand{pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
   .brand b{display:block;font-weight:400;letter-spacing:.42em;font-size:clamp(11px,1vw,13px)}
   .brand span{display:block;margin-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
   .actions{display:flex;gap:6px}
-
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .glass{background:rgba(20,14,10,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    box-shadow:inset 0 0 0 1px rgba(241,235,224,.13),0 4px 14px rgba(0,0,0,.3)}
   .ic{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
-    background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--faint);
     transition:background-color .2s var(--ease),scale .16s var(--ease),opacity .2s}
   .ic::before{content:"";position:absolute;inset:-4px}
-  .ic:hover{background:rgba(255,255,255,.1)}
+  .ic:hover{background:rgba(60,44,32,.6)}
   .ic:active{scale:.96}
-  .ic:disabled{opacity:.22;cursor:default}
+  .ic:disabled{opacity:.25;cursor:default}
   .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-  .ic .a,.ic .b{position:absolute;transition:opacity .2s cubic-bezier(.2,0,0,1),scale .2s cubic-bezier(.2,0,0,1),filter .2s}
-  .ic[aria-pressed="false"] .a,.ic[aria-pressed="true"] .b{opacity:0;scale:.25;filter:blur(4px)}
   .pill{height:40px;border-radius:20px;padding:0 16px 0 12px;display:flex;align-items:center;gap:8px;
-    background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--faint);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
     transition:background-color .2s var(--ease),scale .16s var(--ease)}
-  .pill:hover{background:rgba(255,255,255,.1)} .pill:active{scale:.96}
+  .pill:hover{background:rgba(60,44,32,.6)} .pill:active{scale:.96}
   .pill svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round}
 
-  /* title block */
   footer.ui{left:0;right:0;bottom:0;padding:0 clamp(14px,3vw,36px) max(16px,env(safe-area-inset-bottom));
     display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:clamp(10px,2vw,24px)}
   .ic.big{width:48px;height:48px}
-  .tb{min-width:0;display:flex;flex-direction:column;gap:6px;padding-bottom:2px}
+  .tb{min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px 16px 4px;border-radius:14px}
   .tb-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0}
   .chap{font-size:clamp(11px,1.1vw,13px);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .chap i{font-style:normal;font-family:var(--mono);color:var(--red);margin-right:10px;letter-spacing:.06em}
+  .chap i{font-style:normal;font-family:var(--mono);color:var(--gold);margin-right:10px;letter-spacing:.06em}
   .sheet{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
   .sheet b{color:var(--ink);font-weight:500}
   .scale{position:relative;height:26px}
@@ -71,59 +125,55 @@
   .scale .ticks s.m{height:5px;top:3px;background:var(--faint)}
   input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:26px;background:transparent;cursor:pointer}
   input[type=range]:focus-visible{outline:1px solid var(--muted);outline-offset:2px;border-radius:4px}
-  input[type=range]::-webkit-slider-runnable-track{height:1px;background:linear-gradient(90deg,var(--ink) var(--p,0%),var(--faint) var(--p,0%))}
+  input[type=range]::-webkit-slider-runnable-track{height:1px;background:linear-gradient(90deg,var(--gold) var(--p,0%),var(--faint) var(--p,0%))}
   input[type=range]::-moz-range-track{height:1px;background:var(--faint)}
-  input[type=range]::-moz-range-progress{height:1px;background:var(--ink)}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-6px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--ink)}
-  input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink)}
+  input[type=range]::-moz-range-progress{height:1px;background:var(--gold)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-6px;border-radius:50%;background:#1a130e;box-shadow:inset 0 0 0 1.5px var(--gold)}
+  input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#1a130e;border:1.5px solid var(--gold)}
 
-  .hint{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 92px);translate:-50% 0;z-index:9;
-    font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);white-space:nowrap;pointer-events:none;opacity:0}
+  .hint{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 104px);translate:-50% 0;z-index:9;
+    font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);white-space:nowrap;pointer-events:none;opacity:0;
+    text-shadow:0 1px 2px rgba(0,0,0,.7)}
 
-  /* projects drawer */
   #menu{position:fixed;z-index:30;top:max(64px,calc(env(safe-area-inset-top) + 56px));right:clamp(16px,3vw,36px);
     width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 200px);overflow:auto;border-radius:16px;padding:8px;
-    background:rgba(20,24,23,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
-    box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.5);
+    background:rgba(24,17,12,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55);
     opacity:0;translate:0 -6px;pointer-events:none;transition:opacity .22s var(--ease),translate .22s var(--ease)}
   #menu.open{opacity:1;translate:0 0;pointer-events:auto}
   #menu button{width:100%;display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;gap:8px;text-align:left;
     padding:11px 10px;border-radius:8px;transition:background-color .15s}
   #menu button:hover,#menu button:focus-visible{background:rgba(255,255,255,.07);outline:none}
-  #menu button.on{background:rgba(255,255,255,.1)}
-  #menu .n{font-family:var(--mono);font-size:11px;color:var(--red)}
+  #menu button.on{background:rgba(201,164,106,.14)}
+  #menu .n{font-family:var(--mono);font-size:11px;color:var(--gold)}
   #menu .t{font-size:13px;letter-spacing:.02em;text-wrap:balance}
   #menu .p{font-family:var(--mono);font-size:10px;color:var(--muted)}
   #menu hr{border:0;height:1px;background:rgba(255,255,255,.07);margin:4px 10px}
 
-  /* loader */
   #loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg)}
   #loader .t{letter-spacing:.6em;font-weight:300;font-size:clamp(14px,2.2vw,22px);text-align:center;padding-left:.6em}
   #loader .t span{display:inline-block}
   #loader .bar{position:relative;width:min(260px,60vw);height:1px;background:var(--faint);margin:24px auto 0}
-  #loader .bar i{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left}
-  #loader .s{margin-top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--muted);text-align:center;text-transform:uppercase;font-variant-numeric:tabular-nums}
+  #loader .bar i{position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left}
+  #loader .s{margin-top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--muted);text-align:center;text-transform:uppercase}
 
-  /* zoom viewer */
-  #zoom{position:fixed;inset:0;z-index:80;background:rgba(9,11,10,.97);display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+  #zoom{position:fixed;inset:0;z-index:80;background:rgba(12,8,6,.97);display:none;overflow:auto;-webkit-overflow-scrolling:touch}
   #zoom.open{display:block}
   #zoom .imgs{display:flex;width:max-content;min-width:100%;min-height:100%;align-items:center;justify-content:center;padding:76px 20px 40px}
   #zoom img{width:min(1600px,190vw);height:auto;display:block;outline:1px solid oklch(1 0 0 / .1);outline-offset:-1px}
-  #zoom .x{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:2;background:rgba(20,24,23,.9)}
+  #zoom .x{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:2}
   #zoom .zt{position:fixed;top:max(28px,calc(env(safe-area-inset-top) + 12px));left:20px;font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
 
-  #nogl{display:none;position:fixed;inset:0;overflow:auto;padding:90px 12px 40px;background:var(--bg)}
-  #nogl img{display:block;width:min(1100px,100%);height:auto;margin:0 auto 12px}
-  .nogl #nogl{display:block}
-
-  @media (max-height:520px){ .hint{display:none} }
+  @media (max-height:520px){ .hint{display:none} .tb{padding:6px 12px 2px} }
   @media (max-width:640px){
     .brand span{display:none}
     .pill span{display:none} .pill{padding:0 12px}
     .ic.big{width:44px;height:44px}
     .chap{font-size:11px;letter-spacing:.1em}
     .tb-row{flex-direction:column;align-items:center;gap:2px}
+    #pad{border-radius:10px} #pad::before{inset:7px}
   }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -131,701 +181,307 @@
   <div>
     <div class="t" id="lt">OSAMA SMAIK</div>
     <div class="bar"><i id="lb"></i></div>
-    <div class="s" id="ls">Architecture Portfolio</div>
+    <div class="s">Architecture Portfolio</div>
   </div>
 </div>
 
-<canvas id="gl" tabindex="0" aria-label="Portfolio book. Use the arrow keys or drag a page to turn it."></canvas>
+<div id="desk" aria-hidden="true"></div>
 
 <header class="ui">
   <div class="brand"><b>OSAMA SMAIK</b><span>Architecture Portfolio · A4 · 78 sheets · 2025–26</span></div>
   <div class="actions">
-    <button class="pill" id="mbtn" aria-expanded="false" aria-controls="menu">
+    <button class="pill glass" id="mbtn" aria-expanded="false" aria-controls="menu">
       <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Projects</span>
     </button>
-    <button class="ic" id="snd" aria-pressed="true" aria-label="Page sound">
-      <svg class="a" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
-      <svg class="b" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
-    </button>
-    <button class="ic" id="zm" aria-label="Zoom into the open pages">
+    <button class="ic glass" id="zm" aria-label="Zoom into the open pages">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg>
     </button>
-    <button class="ic" id="fs" aria-label="Full screen">
+    <button class="ic glass" id="fs" aria-label="Full screen">
       <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
   </div>
 </header>
 
-<nav id="menu" aria-label="Projects"></nav>
+<main id="stage">
+  <div id="pad"></div>
+  <div id="shift">
+    <div class="floor" id="floor"></div>
+    <div class="case" id="case"></div>
+    <div class="edge l" id="edgeL"></div>
+    <div class="edge r" id="edgeR"></div>
+    <div id="book"></div>
+  </div>
+</main>
 
-<div class="hint" id="hint">Drag a page corner · or tap</div>
+<nav id="menu" aria-label="Projects"></nav>
+<div class="hint" id="hint">Click a page · or drag its corner</div>
 
 <footer class="ui">
-  <button class="ic big" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <div class="tb">
+  <button class="ic big glass" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="tb glass">
     <div class="tb-row"><div class="chap" id="chap"></div><div class="sheet" id="sheet"></div></div>
     <div class="scale"><div class="ticks" id="ticks"></div><input type="range" id="range" min="0" max="40" value="0" aria-label="Jump through the book"></div>
   </div>
-  <button class="ic big" id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="ic big glass" id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </footer>
 
 <div id="zoom" role="dialog" aria-label="Zoomed pages">
   <div class="zt">Pinch or scroll to read</div>
-  <button class="ic x" id="zx" aria-label="Close zoom"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="ic x glass" id="zx" aria-label="Close zoom"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="imgs" id="zimgs"></div>
 </div>
-<div id="nogl"></div>
 
 <script src="vendor/gsap.min.js"></script>
-<script type="module">
-import * as THREE from './vendor/three.module.min.js';
+<script src="vendor/page-flip.browser.js"></script>
+<script>
+(() => {
+  const N = 80, S = 40;                 // 80 pages, 40 spreads (+ the closed cover)
+  const pad2 = i => String(i).padStart(2, '0');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const book = $('book');
 
-// ---------------------------------------------------------------- constants
-const NP = 80, L = 40;                 // 80 pages = 40 leaves (cover … thank-you)
-const W = 842 / 595;                   // page width (height = 1)
-const GAP = 0.0021;                    // leaf thickness
-const SEG = 44, ROWS = 12;             // bend resolution (along the page / down the page)
-const LAM = 0.032 * W, G = 0.34;       // gutter curve
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small = Math.min(screen.width, screen.height) < 700;
-const HI = small ? 'md' : 'hi';
-const pad = i => String(i).padStart(2, '0');
-const url = (lvl, p) => `pages/${lvl}/${pad(p)}.webp`;
-const $ = id => document.getElementById(id);
+  const CHAPTERS = [
+    { s: 0,  n: '··', t: 'Cover' },
+    { s: 1,  n: '··', t: 'Portfolio' },
+    { s: 2,  n: '··', t: 'Index' },
+    { s: 3,  n: '··', t: 'Profile & Experience' },
+    { s: 4,  n: '01', t: 'Adrenaline Valley Adventure Center' },
+    { s: 9,  n: '02', t: 'Firefly Burger Restaurant' },
+    { s: 15, n: '03', t: 'Islamic-French Residential Villa' },
+    { s: 19, n: '04', t: 'Firefly Burger — Basra Branch' },
+    { s: 23, n: '05', t: 'Oh My Grill Restaurant (OMG)' },
+    { s: 29, n: '06', t: 'Industrial Administration Building' },
+    { s: 33, n: '07', t: 'Chocolate Retail Store' },
+    { s: 37, n: '08', t: 'Luxurious Neoclassical Twin Villas' },
+    { s: 40, n: '··', t: 'Thank You · Contact' },
+  ];
+  const chapterOf = s => CHAPTERS.reduce((a, c) => c.s <= s ? c : a, CHAPTERS[0]);
+  const spreadOf = p => Math.floor((p + 1) / 2);
+  const pageOfSpread = s => s <= 0 ? 0 : s >= S ? N - 1 : 2 * s - 1;
 
-const CHAPTERS = [
-  { s: 0,  n: '—',  t: 'Cover' },
-  { s: 1,  n: '—',  t: 'Portfolio' },
-  { s: 2,  n: '—',  t: 'Index' },
-  { s: 3,  n: '—',  t: 'Profile & Experience' },
-  { s: 4,  n: '01', t: 'Adrenaline Valley Adventure Center' },
-  { s: 9,  n: '02', t: 'Firefly Burger Restaurant' },
-  { s: 15, n: '03', t: 'Islamic-French Residential Villa' },
-  { s: 19, n: '04', t: 'Firefly Burger — Basra Branch' },
-  { s: 23, n: '05', t: 'Oh My Grill Restaurant (OMG)' },
-  { s: 29, n: '06', t: 'Industrial Administration Building' },
-  { s: 33, n: '07', t: 'Chocolate Retail Store' },
-  { s: 37, n: '08', t: 'Luxurious Neoclassical Twin Villas' },
-  { s: 40, n: '—',  t: 'Thank You · Contact' },
-];
-const chapterOf = s => CHAPTERS.reduce((a, c) => c.s <= s ? c : a, CHAPTERS[0]);
-
-// ---------------------------------------------------------------- renderer
-const canvas = $('gl');
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-} catch (e) { noGL(); throw e; }
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.autoUpdate = false;          // shadows are redrawn only when paper moves
-const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-const gpu = (() => { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; })();
-let tier = /swiftshader|llvmpipe|software|basic render/i.test(gpu) ? 0 : small ? 1 : 2;
-
-const scene = new THREE.Scene();
-const BG = new THREE.Color('#0d100f');
-scene.background = BG;
-scene.fog = new THREE.Fog(BG, 6, 14);
-const camera = new THREE.PerspectiveCamera(24, 1, 0.05, 60);
-
-// lights: a warm desk lamp from top-left + soft room light
-scene.add(new THREE.HemisphereLight('#fff7ec', '#2a2622', 1.5));
-const lamp = new THREE.SpotLight('#fff1dc', 2.5, 0, 0.62, 0.9, 0);
-lamp.position.set(-1.5, 5.4, 2.6);
-lamp.castShadow = true;
-lamp.shadow.bias = -0.00025; lamp.shadow.normalBias = 0.012;
-lamp.shadow.camera.near = 2; lamp.shadow.camera.far = 10;
-scene.add(lamp, lamp.target);
-// quality tiers: 2 = soft shadows + retina, 1 = cheaper shadows, 0 = no shadows (slow / software GPUs)
-function applyTier() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.5, 2][tier]));
-  renderer.shadowMap.enabled = tier > 0;
-  renderer.shadowMap.type = tier === 2 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
-  const ms = tier === 2 ? 2048 : 1024;
-  lamp.shadow.mapSize.set(ms, ms); lamp.shadow.map?.dispose(); lamp.shadow.map = null;
-  scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });
-  renderer.shadowMap.needsUpdate = true;
-}
-applyTier();
-
-// ---------------------------------------------------------------- drafting mat + desk
-function matTexture() {
-  const c = document.createElement('canvas'); c.width = 2560; c.height = 1560;
-  const g = c.getContext('2d');
-  g.fillStyle = '#18211f'; g.fillRect(0, 0, c.width, c.height);
-  const cell = 2560 / 120;                           // ~1 cm cells (page height = 21 cm)
-  for (let x = 0, i = 0; x < c.width; x += cell, i++) {
-    g.fillStyle = i % 5 ? 'rgba(220,235,228,.06)' : 'rgba(220,235,228,.13)'; g.fillRect(Math.round(x), 0, 1, c.height);
+  // ---------- frame: exactly the book's ratio (the library draws hard pages from the frame's top) ----------
+  const stage = $('stage'), shift = $('shift'), padEl = $('pad');
+  let HI = 'md';
+  function fit() {
+    const narrow = stage.clientWidth * .94 < 600;
+    const sw = Math.min(stage.clientWidth * (narrow ? .94 : .86), 2 * 1100);
+    const sh = stage.clientHeight * (narrow ? .96 : .88);
+    const ratio = narrow ? 842 / 595 : 2 * 842 / 595;
+    const w = Math.floor(Math.min(sw, sh * ratio)), h = Math.floor(w / ratio);
+    shift.style.width = w + 'px'; shift.style.height = h + 'px';
+    const mx = Math.max(16, h * .08), my = Math.max(14, h * .09);
+    padEl.style.width = Math.min(stage.clientWidth - 8, w + mx * 2 + (narrow ? 10 : 30)) + 'px';
+    padEl.style.height = (h + my * 2) + 'px';
+    const pageCss = narrow ? w : w / 2;
+    HI = pageCss * Math.min(devicePixelRatio, 2) > 1150 ? 'hi' : 'md';
   }
-  for (let y = 0, i = 0; y < c.height; y += cell, i++) {
-    g.fillStyle = i % 5 ? 'rgba(220,235,228,.06)' : 'rgba(220,235,228,.13)'; g.fillRect(0, Math.round(y), c.width, 1);
+  fit();
+
+  // ---------- pages ----------
+  const imgs = [];
+  for (let i = 0; i < N; i++) {
+    const d = document.createElement('div');
+    const hard = i === 0 || i === N - 1;
+    d.className = 'page ' + (hard ? 'hard' + (i === N - 1 ? ' back' : '') : (i % 2 ? 'lp' : 'rp'));
+    if (hard) d.dataset.density = 'hard';
+    const img = new Image();
+    img.alt = i === 0 ? 'Cover — Architecture Portfolio, Osama Smaik'
+            : i === N - 1 ? 'Thank you — Osama Smaik, contact details' : `Portfolio page ${i}`;
+    img.decoding = 'async'; img.draggable = false;
+    const grain = document.createElement('i'); grain.className = 'grain';
+    d.append(img, grain); book.appendChild(d); imgs.push(img);
   }
-  // ruler ticks + numbers along the mat edges
-  g.fillStyle = 'rgba(230,240,235,.35)'; g.font = '500 13px "IBM Plex Mono", monospace';
-  for (let x = cell, i = 1; x < c.width - cell; x += cell, i++) {
-    const h = i % 5 ? 8 : 16; g.fillRect(Math.round(x), 0, 1, h); g.fillRect(Math.round(x), c.height - h, 1, h);
-    if (i % 5 === 0) g.fillText(String(i), Math.round(x) + 3, 30);
+  const state = new Array(N).fill(0);
+  function load(i, wantHi) {
+    if (i < 0 || i >= N) return;
+    const img = imgs[i];
+    if (!state[i]) { img.src = `pages/lo/${pad2(i)}.webp`; img.classList.add('blur'); state[i] = 1; }
+    if (wantHi && state[i] < 2) {
+      state[i] = 2;
+      const h = new Image(); h.decoding = 'async'; h.src = `pages/${HI}/${pad2(i)}.webp`;
+      h.decode().then(() => { img.src = h.src; img.classList.remove('blur'); }, () => { state[i] = 1; });
+    }
   }
-  for (let y = cell, i = 1; y < c.height - cell; y += cell, i++) {
-    const h = i % 5 ? 8 : 16; g.fillRect(0, Math.round(y), h, 1); g.fillRect(c.width - h, Math.round(y), h, 1);
+  function around(p) {
+    for (let k = -3; k <= 5; k++) load(p + k, true);
+    for (let k = 6; k <= 12; k++) load(p + k, false);
+    for (let k = -8; k <= -4; k++) load(p + k, false);
   }
-  // 45/30/60 angle guides, like a cutting mat
-  g.strokeStyle = 'rgba(220,235,228,.07)'; g.lineWidth = 1;
-  [[0, c.height, Math.PI / 4], [c.width, c.height, Math.PI * 3 / 4]].forEach(([x, y, a]) => {
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 3000, y - Math.sin(a) * 3000); g.stroke();
+
+  // ---------- sound: recorded paper (Mixkit), at half volume ----------
+  let ac = null, master = null; const buf = {};
+  function audio() {
+    if (!ac) {
+      try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination);
+      ['turn1', 'turn2', 'turn3', 'turn4', 'cover'].forEach(n => fetch(`sound/${n}.mp3`).then(r => r.arrayBuffer())
+        .then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(b => { buf[n] = b; }).catch(() => {}));
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, audio, { once: true, passive: true }));
+  let lastName = '';
+  function play(name, vol = 1, rate = 1) {
+    if (!ac || ac.state !== 'running' || !buf[name]) return;
+    const s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = buf[name]; s.playbackRate.value = rate; g.gain.value = vol;
+    s.connect(g).connect(master); s.start();
+  }
+  function turnSound(hard) {
+    if (hard) return play('cover', .9, .92 + Math.random() * .06);
+    const pool = ['turn1', 'turn2', 'turn3', 'turn4'].filter(n => n !== lastName);
+    lastName = pool[Math.random() * pool.length | 0];
+    play(lastName, .85, .94 + Math.random() * .1);
+  }
+
+  // ---------- book ----------
+  const pf = new St.PageFlip(book, {
+    width: 842, height: 595, size: 'stretch',
+    minWidth: 300, maxWidth: 1100, minHeight: 150, maxHeight: 780,
+    showCover: true, usePortrait: true, autoSize: true,
+    drawShadow: true, maxShadowOpacity: .62,
+    flippingTime: reduce ? 400 : 1350,              // slow, like turning a magazine page
+    mobileScrollSupport: false, showPageCorners: true, swipeDistance: 26, startZIndex: 2,
   });
-  g.fillStyle = 'rgba(230,240,235,.28)'; g.font = '500 15px "IBM Plex Mono", monospace';
-  g.fillText('OSAMA SMAIK  ·  ARCHITECTURE PORTFOLIO  ·  SCALE 1:1  ·  A4 LANDSCAPE', cell * 2 + 6, c.height - cell * 1.3);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-}
-const MAT_W = 120 / 21, MAT_H = MAT_W * 1560 / 2560;
-const mat = new THREE.Mesh(new THREE.PlaneGeometry(MAT_W, MAT_H),
-  new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }));
-mat.rotation.x = -Math.PI / 2; mat.position.set(0, 0.0005, 0.06); mat.receiveShadow = true;
-scene.add(mat);
-const desk = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: '#141110', roughness: 1 }));
-desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; scene.add(desk);
-document.fonts?.ready.then(() => { mat.material.map = matTexture(); mat.material.needsUpdate = true; dirty = true; });
+  pf.loadFromHTML(document.querySelectorAll('#book .page'));
 
-// ---------------------------------------------------------------- paper
-const placeholder = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 4;
-  const g = c.getContext('2d'); g.fillStyle = '#eeeae2'; g.fillRect(0, 0, 4, 4);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const caseEl = $('case'), eL = $('edgeL'), eR = $('edgeR'), floor = $('floor');
+  const range = $('range'), chapEl = $('chap'), sheetEl = $('sheet'), prevB = $('prev'), nextB = $('next');
+  const menu = $('menu'), mbtn = $('mbtn'), zoom = $('zoom'), zimgs = $('zimgs'), hint = $('hint');
+  let cur = 0;
+  const isPortrait = () => pf.getOrientation() === 'portrait';
+
+  function layout(animate) {
+    const r = pf.getBoundsRect(); if (!r) return;
+    const portrait = isPortrait();
+    document.body.classList.toggle('portrait', portrait);
+    const pw = r.pageWidth, H = r.height, top = r.top;
+    let left = r.left, width = r.width, dx = 0;
+    if (portrait) { left = r.left + pw; width = pw; }
+    else if (cur === 0) { left = r.left + pw; width = pw; dx = -pw / 2; }
+    else if (cur >= N - 1) { width = pw; dx = pw / 2; }
+    const T = Math.max(3, Math.min(15, pw * .022));
+    const done = cur / (N - 1);
+    const wl = portrait ? 0 : T * done, wr = portrait ? T * .6 : T * (1 - done);
+    const d = animate && !reduce ? 1 : 0, ease = 'power3.inOut';
+    const showL = !portrait && cur > 0, showR = cur < N - 1;
+    const m = Math.max(4, pw * .014);
+    gsap.to(shift, { x: dx, duration: d, ease });
+    gsap.to(caseEl, { left: left - m - (showL ? wl : 0), top: top - m, width: width + 2 * m + (showL ? wl : 0) + (showR ? wr : 0), height: H + 2 * m, opacity: 1, duration: d, ease });
+    gsap.to(eL, { left: left - wl, top: top + 1.5, width: wl, height: H - 2, opacity: showL ? 1 : 0, duration: d, ease });
+    gsap.to(eR, { left: left + width, top: top + 1.5, width: wr, height: H - 2, opacity: showR ? 1 : 0, duration: d, ease });
+    gsap.to(floor, { left: left - width * .03, top: top + H * .88, width: width * 1.06, height: H * .2, opacity: 1, duration: d, ease });
+  }
+
+  function ui() {
+    const s = spreadOf(cur), ch = chapterOf(s);
+    chapEl.innerHTML = `<i>${ch.n}</i>${ch.t}`;
+    let sh;
+    if (cur === 0) sh = 'COVER';
+    else if (cur >= N - 1) sh = 'BACK COVER';
+    else if (isPortrait()) sh = `SHEET <b>${pad2(cur)}</b> / 78`;
+    else { const a = cur % 2 ? cur : cur - 1; sh = `SHEETS <b>${pad2(a)}–${pad2(a + 1)}</b> / 78`; }
+    sheetEl.innerHTML = sh;
+    range.value = s; range.style.setProperty('--p', s / S * 100 + '%');
+    prevB.disabled = cur === 0; nextB.disabled = cur >= N - 1;
+    menu.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.s === ch.s));
+  }
+
+  pf.on('flip', e => { cur = e.data; around(cur); ui(); layout(true); });
+  let lastState = 'read';
+  pf.on('changeState', e => {
+    const st = e.data;
+    // one sound when the paper starts to move: grabbed by hand, or a click/key starts the turn
+    if ((st === 'user_fold' && lastState !== 'user_fold') || (st === 'flipping' && lastState !== 'user_fold' && lastState !== 'flipping')) {
+      const p = pf.getCurrentPageIndex();
+      turnSound(p === 0 || p >= N - 2);
+      hideHint();
+    }
+    lastState = st;
+  });
+  pf.on('changeOrientation', () => { ui(); layout(false); });
+  pf.on('update', () => layout(false));
+  addEventListener('resize', () => requestAnimationFrame(() => { fit(); pf.update(); layout(false); }));
+
+  prevB.onclick = () => pf.flipPrev('bottom');
+  nextB.onclick = () => pf.flipNext('bottom');
+  function jump(s) {
+    if (spreadOf(cur) === s) return;
+    const p = pageOfSpread(s);
+    around(p);
+    pf.flip(p, 'bottom');
+  }
+  range.oninput = () => range.style.setProperty('--p', range.value / S * 100 + '%');
+  range.onchange = () => jump(+range.value);
+
+  // scale-bar ticks and the projects list
+  $('ticks').innerHTML = Array.from({ length: S + 1 }, (_, s) =>
+    `<s class="${CHAPTERS.some(c => c.s === s) ? '' : 'm'}" style="left:${s / S * 100}%"></s>`).join('');
+  menu.innerHTML = CHAPTERS.map((c, k) => `${k === 4 || k === 12 ? '<hr>' : ''}<button data-s="${c.s}"><span class="n">${c.n}</span><span class="t">${c.t}</span><span class="p">${c.s === 0 ? 'COVER' : c.s === S ? 'BACK' : pad2(c.s * 2 - 1)}</span></button>`).join('');
+  function toggleMenu(open = !menu.classList.contains('open')) {
+    menu.classList.toggle('open', open); mbtn.setAttribute('aria-expanded', open);
+    if (open) gsap.fromTo(menu.querySelectorAll('button'), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .35, stagger: .025, ease: 'power3.out' });
+  }
+  mbtn.onclick = e => { e.stopPropagation(); toggleMenu(); };
+  menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; toggleMenu(false); jump(+b.dataset.s); };
+  addEventListener('pointerdown', e => { if (menu.classList.contains('open') && !menu.contains(e.target) && !mbtn.contains(e.target)) toggleMenu(false); });
+
+  addEventListener('keydown', e => {
+    if (zoom.classList.contains('open')) { if (e.key === 'Escape') closeZoom(); return; }
+    if (e.key === 'Escape') return toggleMenu(false);
+    if (e.target === range) return;
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); pf.flipNext('bottom'); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); pf.flipPrev('bottom'); }
+    else if (e.key === 'Home') jump(0); else if (e.key === 'End') jump(S);
+  });
+  let wheelAt = 0;
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    const now = performance.now(); if (now - wheelAt < 700 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 14) return;
+    wheelAt = now; (e.deltaY + e.deltaX > 0 ? pf.flipNext('bottom') : pf.flipPrev('bottom'));
+  }, { passive: false });
+
+  const fsB = $('fs');
+  if (!document.fullscreenEnabled) fsB.style.display = 'none';
+  fsB.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+
+  function visiblePages() {
+    if (cur === 0 || cur >= N - 1 || isPortrait()) return [cur];
+    const a = cur % 2 ? cur : cur - 1; return [a, a + 1];
+  }
+  $('zm').onclick = () => {
+    zimgs.innerHTML = visiblePages().map(p => `<img src="pages/hi/${pad2(p)}.webp" alt="${imgs[p].alt}">`).join('');
+    zoom.classList.add('open');
+    gsap.fromTo(zimgs, { opacity: 0, scale: .97 }, { opacity: 1, scale: 1, duration: .4, ease: 'power3.out' });
+    requestAnimationFrame(() => { zoom.scrollLeft = (zimgs.scrollWidth - innerWidth) / 2; });
+  };
+  function closeZoom() { gsap.to(zimgs, { opacity: 0, duration: .18, onComplete: () => zoom.classList.remove('open') }); }
+  $('zx').onclick = closeZoom;
+
+  let hinted = false;
+  function hideHint() { if (!hinted) { hinted = true; gsap.to(hint, { opacity: 0, duration: .4 }); } }
+
+  // ---------- intro: the book is laid on the desk, closed ----------
+  const lt = $('lt');
+  lt.innerHTML = lt.textContent.split('').map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  gsap.from('#lt span', { opacity: 0, y: 14, filter: 'blur(6px)', stagger: .045, duration: .9, ease: 'power3.out' });
+  const first = [`pages/${HI}/00.webp`, 'pages/lo/01.webp', 'pages/lo/02.webp', 'tex/wood.webp', 'tex/leather.webp', 'tex/linen.webp', 'tex/paper.webp']
+    .map(src => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = src; }));
+  let loaded = 0; first.forEach(p => p.then(() => gsap.to('#lb', { scaleX: ++loaded / first.length, duration: .4, ease: 'power2.out' })));
+  Promise.all([...first, new Promise(r => setTimeout(r, reduce ? 150 : 1000))]).then(() => {
+    imgs[0].src = `pages/${HI}/00.webp`; state[0] = 2;
+    around(0); load(N - 1, false);
+    layout(false); ui();
+    gsap.timeline()
+      .to('#loader', { opacity: 0, duration: .7, ease: 'power2.inOut', onComplete: () => $('loader').remove() })
+      .from('#pad', { opacity: 0, scale: .97, duration: 1.1, ease: 'power3.out' }, '-=.3')
+      .from('#shift', { y: -40, scale: 1.04, opacity: 0, duration: 1.2, ease: 'power3.out' }, '-=.85')
+      .from('header > *, footer > *', { opacity: 0, y: i => i < 3 ? -12 : 12, duration: .8, stagger: .06, ease: 'power3.out' }, '-=.8')
+      .to(hint, { opacity: 1, duration: .6 }, '-=.3');
+  });
 })();
-
-// darken paper towards the gutter and slightly at the fore-edge
-function paperShader(m) {
-  m.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vS;')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvS = uv.x;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vS;')
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        diffuseColor.rgb *= mix(.58, 1., smoothstep(0., .085, vS)) * mix(.9, 1., smoothstep(1., .975, vS));`);
-  };
-  m.customProgramCacheKey = () => 'paper';
-}
-
-const leaves = [];
-const BASE = .004;                       // the back board's thickness: keeps every sheet above the mat
-const hR = i => BASE + (L - 1 - i) * GAP; // pivot height while resting on the right
-const hL = i => BASE + i * GAP;           // … and on the left
-
-function leafGeometry() {
-  const g = new THREE.BufferGeometry(), C = SEG + 1, n = C * (ROWS + 1);
-  const uv = new Float32Array(n * 2), idx = [];
-  for (let r = 0; r <= ROWS; r++) for (let j = 0; j <= SEG; j++) {
-    const v = r * C + j; uv[v * 2] = j / SEG; uv[v * 2 + 1] = 1 - r / ROWS;
-    if (r < ROWS && j < SEG) { const a = v, b = v + 1, c = v + C, d = v + C + 1; idx.push(a, c, b, b, c, d); }
-  }
-  g.setIndex(idx);
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  return g;
-}
-
-for (let i = 0; i < L; i++) {
-  const geo = leafGeometry();
-  const hard = i === 0 || i === L - 1;
-  const fm = new THREE.MeshStandardMaterial({ map: placeholder, roughness: hard ? .7 : .86, metalness: 0, side: THREE.FrontSide, shadowSide: THREE.DoubleSide });
-  const bm = new THREE.MeshStandardMaterial({ map: placeholder, roughness: .86, metalness: 0, side: THREE.BackSide });
-  paperShader(fm); paperShader(bm);
-  const front = new THREE.Mesh(geo, fm), back = new THREE.Mesh(geo, bm);
-  front.castShadow = true; front.receiveShadow = back.receiveShadow = true;
-  front.frustumCulled = back.frustumCulled = false;
-  scene.add(front, back);
-  leaves.push({ i, geo, front, back, fm, bm, t: 0, goal: 0, lastT: -1, dir: 1, bend: 1.2, corner: 1, cornerAmt: .55,
-    hard, g: hard ? 0 : G, tw: null });
-}
-
-// one sheet of paper: bends along its length, the grabbed corner leads (diagonal curl),
-// and it settles into the gutter when it lies flat. Covers are stiff boards.
-const P = new Float32Array((SEG + 1) * 2);
-function profile(t, dir, bend, g) {             // centre-line of a leaf, used for the page block too
-  const s1 = Math.sin(Math.PI * t), c1 = Math.cos(Math.PI * t), tt = dir > 0 ? t : 1 - t;
-  const k = dir * s1 * (.95 * (1 - tt) - .32 * tt) * bend, ds = W / SEG;
-  let x = 0, y = 0; P[0] = 0; P[1] = 0;
-  for (let j = 1; j <= SEG; j++) {
-    const sm = (j - .5) * ds;
-    const a = Math.PI * t + k * (sm / W - .5) + g * Math.exp(-sm / LAM) * c1;
-    x += Math.cos(a) * ds; y += Math.sin(a) * ds; P[j * 2] = x; P[j * 2 + 1] = y;
-  }
-  return P;
-}
-function shapeLeaf(lf) {
-  const t = lf.t, s1 = Math.sin(Math.PI * t), c1 = Math.cos(Math.PI * t), tt = lf.dir > 0 ? t : 1 - t;
-  const B = lf.hard ? .1 : lf.bend;
-  const k = lf.dir * s1 * (.95 * (1 - tt) - .32 * tt) * B;
-  const cz = lf.hard ? 0 : lf.dir * s1 * (1 - .55 * tt) * lf.cornerAmt;
-  const py = hR(lf.i) + (hL(lf.i) - hR(lf.i)) * t + s1 * .02;
-  const p = lf.geo.attributes.position.array, ds = W / SEG, C = SEG + 1;
-  for (let r = 0; r <= ROWS; r++) {
-    const z = -.5 + r / ROWS, lead = lf.corner > 0 ? z + .5 : .5 - z;
-    let x = 0, y = 0;
-    for (let j = 0; j <= SEG; j++) {
-      if (j > 0) {
-        const sm = (j - .5) * ds, u = sm / W;
-        const a = Math.PI * t + k * (u - .5) + cz * lead * (u * Math.sqrt(u) - .4) + lf.g * Math.exp(-sm / LAM) * c1;
-        x += Math.cos(a) * ds; y += Math.sin(a) * ds;
-      }
-      const o = (r * C + j) * 3; p[o] = x; p[o + 1] = py + y; p[o + 2] = z;
-    }
-  }
-  lf.geo.attributes.position.needsUpdate = true;
-  lf.geo.computeVertexNormals();
-}
-
-// page block: the stacked sheets under the top leaf, cut to the exact curve of that leaf
-// (so the gutter, the fore-edge and the cover line up with no gaps)
-function edgeTexture() {
-  const c = document.createElement('canvas'); c.width = 4; c.height = 128;
-  const g = c.getContext('2d');
-  for (let y = 0; y < 128; y++) { const v = 232 - (y % 2) * 7 + Math.round(Math.random() * 6); g.fillStyle = `rgb(${v},${v - 5},${v - 14})`; g.fillRect(0, y, 4, 1); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.LinearFilter; return t;
-}
-const edgeMat = new THREE.MeshStandardMaterial({ map: edgeTexture(), roughness: .95, side: THREE.DoubleSide });
-function makeBlock() { const m = new THREE.Mesh(new THREE.BufferGeometry(), edgeMat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; }
-const blockR = makeBlock(), blockL = makeBlock();
-function setBlock(m, side, top) {          // top = resting leaf on that side, or null
-  m.visible = !!top && (side > 0 ? hR(top.i) : hL(top.i)) > 0.0001;
-  if (!m.visible) return;
-  const py = (side > 0 ? hR(top.i) : hL(top.i)) - .0006;
-  const pr = profile(side > 0 ? 0 : 1, 1, 0, top.g);
-  const pos = [], nor = [], uv = [], stripe = 1 / (GAP * 2);
-  const quad = (a, b, c, d, n) => {            // a b c d counter-clockwise, normal n
-    for (const v of [a, b, c, a, c, d]) { pos.push(v[0], v[1], v[2]); nor.push(...n); uv.push(v[3] ?? 0, v[1] * stripe / 64); }
-  };
-  for (let j = 0; j < SEG; j++) {
-    const x0 = pr[j * 2], y0 = py + pr[j * 2 + 1], x1 = pr[j * 2 + 2], y1 = py + pr[j * 2 + 3];
-    quad([x0, 0, .499], [x1, 0, .499], [x1, y1, .499], [x0, y0, .499], [0, 0, 1]);        // front
-    quad([x1, 0, -.499], [x0, 0, -.499], [x0, y0, -.499], [x1, y1, -.499], [0, 0, -1]);   // back
-  }
-  const xe = pr[SEG * 2], ye = py + pr[SEG * 2 + 1];
-  quad([xe, 0, .499, 0], [xe, 0, -.499, 1], [xe, ye, -.499, 1], [xe, ye, .499, 0], [Math.sign(xe), 0, 0]);  // fore-edge
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  m.geometry.dispose(); m.geometry = g;
-}
-
-// ---------------------------------------------------------------- textures (streamed around the open spread)
-const pages = Array.from({ length: NP }, (_, p) => ({ p, lvl: 0, queued: 0, want: 1, busy: false, tex: null, xs: null }));
-const LV = { xs: 1, lo: 2, [HI]: 3 }, LVN = { 1: 'xs', 2: 'lo', 3: HI };
-const matOf = p => p % 2 ? leaves[(p - 1) / 2].bm : leaves[p / 2].fm;
-const spreadOf = p => Math.floor((p + 1) / 2);
-const uploads = [];
-let inflight = 0;
-
-async function bitmap(src) {
-  const r = await fetch(src); const b = await r.blob();
-  return createImageBitmap(b);
-}
-function makeTex(bmp, p) {
-  const t = new THREE.Texture(bmp);
-  t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.repeat.set(p % 2 ? -1 : 1, -1); t.offset.set(p % 2 ? 1 : 0, 1);   // bitmaps are not flipped; backs are mirrored
-  t.needsUpdate = true; return t;
-}
-const have = pg => Math.max(pg.lvl, pg.queued);
-// every page keeps a tiny thumbnail; sharper copies stream in around the open spread
-function want(c) {
-  for (const pg of pages) {
-    const d = Math.abs(spreadOf(pg.p) - c);
-    pg.want = d <= 1 ? 3 : d <= 4 ? 2 : 1;
-    if (pg.lvl > 1 && d > 7) { pg.tex.dispose(); pg.tex = null; pg.lvl = 1; pg.queued = Math.min(pg.queued, 1); matOf(pg.p).map = pg.xs || placeholder; dirty = true; }
-  }
-  pump();
-}
-function pump() {
-  const q = pages.filter(pg => !pg.busy && pg.want > have(pg))
-    .sort((a, b) => (b.want > 1) - (a.want > 1) || Math.abs(spreadOf(a.p) - cur) - Math.abs(spreadOf(b.p) - cur));
-  while (inflight < 4 && q.length) {
-    const pg = q.shift(), d = Math.abs(spreadOf(pg.p) - cur);
-    let lvl = pg.want;
-    if (have(pg) === 0 && d > 1) lvl = 1;                  // thumbnail first for far pages
-    else if (lvl === 3 && have(pg) < 2 && d > 0) lvl = 2;  // neighbours: preview first
-    pg.busy = true; inflight++;
-    bitmap(url(LVN[lvl], pg.p)).then(bmp => { uploads.push({ pg, lvl, bmp }); pg.queued = Math.max(pg.queued, lvl); })
-      .catch(() => {}).finally(() => { pg.busy = false; inflight--; pump(); });
-  }
-}
-function upload(maxN, onlySmall) {
-  for (let n = 0, k = 0; n < maxN && k < uploads.length;) {
-    const u = uploads[k];
-    if (onlySmall && u.lvl > 1) { k++; continue; }
-    uploads.splice(k, 1);
-    const { pg, lvl, bmp } = u;
-    if (lvl <= pg.lvl || (lvl > 1 && pg.want < lvl && lvl > 2)) { bmp.close?.(); if (pg.queued === lvl) pg.queued = pg.lvl; continue; }
-    const t = makeTex(bmp, pg.p);
-    renderer.initTexture(t); n++;
-    if (lvl === 1) pg.xs = t; else if (pg.tex) pg.tex.dispose();
-    if (lvl > 1) pg.tex = t;
-    pg.lvl = lvl; matOf(pg.p).map = t; dirty = true;
-  }
-}
-
-// ---------------------------------------------------------------- sound: recorded paper (Kenney, CC0)
-const snd = { ctx: null, buf: {}, on: localStorage.getItem('os-snd') !== '0', last: 0 };
-const SOUNDS = ['bookFlip1', 'bookFlip2', 'bookFlip3', 'bookOpen', 'bookClose', 'bookPlace1', 'bookPlace2', 'bookPlace3'];
-function audio() {
-  if (!snd.ctx) {
-    try { snd.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
-    SOUNDS.forEach(n => fetch(`sound/${n}.mp3`).then(r => r.arrayBuffer())
-      .then(a => new Promise((ok, no) => snd.ctx.decodeAudioData(a, ok, no))).then(b => snd.buf[n] = b).catch(() => {}));
-  }
-  if (snd.ctx.state === 'suspended') snd.ctx.resume();
-  return snd.ctx;
-}
-addEventListener('pointerdown', audio, { once: true });
-addEventListener('keydown', audio, { once: true });
-function play(name, vol = 1, rate = 1, delay = 0) {
-  if (!snd.on || !snd.ctx || snd.ctx.state !== 'running') return;
-  const b = snd.buf[name]; if (!b) return;
-  const a = snd.ctx, s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
-  s.buffer = b; s.playbackRate.value = rate;
-  f.type = 'lowpass'; f.frequency.value = 9000 - (1 - vol) * 5000;   // quieter = softer, like a page further away
-  g.gain.value = vol;
-  s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + delay);
-}
-const rnd = (a, b) => a + Math.random() * (b - a);
-function soundTurn(lf, dur, quiet) {
-  const now = performance.now();
-  if (quiet && now - snd.last < 80) return; snd.last = now;
-  const v = quiet ? .38 : 1;
-  if (lf.hard) play(lf.dir > 0 && lf.i === 0 ? 'bookOpen' : 'bookFlip2', .9 * v, rnd(.85, .95));
-  else play('bookFlip' + (1 + Math.floor(Math.random() * 3)), .8 * v, rnd(.88, 1.06));
-  if (!quiet) {
-    const land = lf.hard ? (lf.i === L - 1 && lf.dir > 0 ? 'bookClose' : 'bookPlace1') : 'bookPlace' + (2 + Math.floor(Math.random() * 2));
-    play(land, lf.hard ? .75 : .22, rnd(.95, 1.05), dur * .86);
-  }
-}
-const sBtn = $('snd');
-sBtn.setAttribute('aria-pressed', snd.on);
-sBtn.onclick = () => { snd.on = !snd.on; sBtn.setAttribute('aria-pressed', snd.on); localStorage.setItem('os-snd', snd.on ? '1' : '0'); if (snd.on) { audio(); play('bookPlace2', .4); } };
-
-// ---------------------------------------------------------------- state + turning
-let cur = 0;                 // leaves turned (0 = closed on the cover, 40 = closed on the back)
-let focus = 'R';             // phone portrait: which page of the spread is in view
-let dirty = true, started = false, lastActive = 0;
-const portrait = () => innerWidth / innerHeight < .8;
-const recount = () => { cur = 0; while (cur < L && leaves[cur].goal === 1) cur++; };
-
-function turn(lf, to, { dur, quiet = false, delay = 0, ease, sound = true } = {}) {
-  lf.tw?.kill();
-  lf.goal = to;
-  lf.dir = to > lf.t ? 1 : -1;
-  if (!lf.dragged) { lf.corner = 1; lf.cornerAmt = .5; }
-  const span = Math.abs(to - lf.t);
-  const d = dur ?? (reduce ? .35 : (lf.hard ? 1.25 : 1.1) * (.3 + .7 * span));
-  lf.tw = gsap.to(lf, {
-    t: to, duration: d, delay, ease: ease || 'power2.inOut',
-    onStart: () => sound && soundTurn(lf, d, quiet),
-    onComplete: () => { lf.tw = null; lf.bend = 1.2; lf.dragged = false; },
-  });
-}
-function go(to, opts = {}) {
-  to = Math.max(0, Math.min(L, to));
-  if (to === cur) return;
-  const n = Math.abs(to - cur), riffle = n > 1;
-  const stag = riffle ? Math.min(.11, Math.max(.035, 1.1 / n)) : 0;
-  if (to > cur) for (let k = 0, i = cur; i < to; i++, k++) turn(leaves[i], 1, riffle ? { dur: reduce ? .3 : .8, delay: k * stag, quiet: k < n - 1 } : {});
-  else for (let k = 0, i = cur - 1; i >= to; i--, k++) turn(leaves[i], 0, riffle ? { dur: reduce ? .3 : .8, delay: k * stag, quiet: k < n - 1 } : {});
-  const fwd = to > cur;
-  cur = to;
-  focus = cur === 0 ? 'R' : cur === L ? 'L' : (opts.focus || (fwd ? 'L' : 'R'));
-  changed();
-}
-function next() {
-  if (portrait() && focus === 'L' && cur > 0 && cur < L) { focus = 'R'; changed(); return; }
-  go(cur + 1, { focus: 'L' });
-}
-function prev() {
-  if (portrait() && focus === 'R' && cur > 0 && cur < L) { focus = 'L'; changed(); return; }
-  go(cur - 1, { focus: 'R' });
-}
-
-// ---------------------------------------------------------------- camera framing
-const cs = { x: W / 2, w: W, tilt: .36, zoom: 1 };
-const par = { x: 0, y: 0, tx: 0, ty: 0 };
-function frameTarget() {
-  if (portrait()) {
-    const x = cur === 0 ? W / 2 : cur === L ? -W / 2 : (focus === 'L' ? -W / 2 : W / 2);
-    return { x, w: W * 1.03, tilt: .07 };               // almost straight down: the page reads flat
-  }
-  if (cur === 0) return { x: W / 2, w: W, tilt: .36 };
-  if (cur === L) return { x: -W / 2, w: W, tilt: .36 };
-  return { x: 0, w: 2 * W, tilt: .33 };
-}
-let introing = true;
-function frame(animate = true) {
-  if (introing) return;
-  const f = frameTarget();
-  gsap.to(cs, { ...f, duration: animate && !reduce ? (portrait() ? .8 : 1.2) : 0, ease: 'power3.inOut', overwrite: 'auto' });
-}
-let uiTop = 80, uiBot = 120;
-function placeCamera() {
-  const vw = innerWidth, vh = innerHeight, eff = Math.max(120, vh - uiTop - uiBot);
-  const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const tilt = cs.tilt + par.y * .025;
-  const needW = cs.w * 1.07, needD = 1.1 * Math.cos(tilt) + .06;
-  const d = Math.max((needW / 2) / (tanH * vw / vh), (needD / 2) / (tanH * eff / vh)) / cs.zoom;
-  const yaw = par.x * .035;
-  const tx = cs.x, ty = .03, tz = 0;
-  camera.position.set(tx + Math.sin(yaw) * Math.sin(tilt) * d, ty + Math.cos(tilt) * d, tz + Math.cos(yaw) * Math.sin(tilt) * d);
-  camera.lookAt(tx, ty, tz);
-  camera.setViewOffset(vw, vh, 0, -(uiTop - uiBot) / 2, vw, vh);
-  scene.fog.near = d * 1.15; scene.fog.far = d * 2.9;
-}
-function resize() {
-  const h = document.querySelector('header').getBoundingClientRect(), f = document.querySelector('footer').getBoundingClientRect();
-  uiTop = h.bottom + 14; uiBot = innerHeight - f.top + 18;
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  frame(false); dirty = true;
-}
-addEventListener('resize', resize);
-
-// ---------------------------------------------------------------- render loop (renders only when something moves)
-const camKey = new THREE.Vector4();
-let topRi = -2, topLi = -2, slow = 0, frames = 0;
-function tick(time, deltaTime) {
-  if (drag) {                                       // the sheet follows the finger with a little inertia
-    const lf = drag.lf, d = drag.target - lf.t;
-    lf.t = Math.abs(d) < 1e-4 ? drag.target : lf.t + d * .38;
-  }
-  par.x += (par.tx - par.x) * .07; par.y += (par.ty - par.y) * .07;
-  if (Math.abs(par.tx - par.x) < 1e-4) par.x = par.tx;
-  if (Math.abs(par.ty - par.y) < 1e-4) par.y = par.ty;
-  let moving = false;
-  for (const lf of leaves) if (lf.t !== lf.lastT) { shapeLeaf(lf); lf.lastT = lf.t; moving = true; }
-  let topR = -1, topL = -1;
-  for (const lf of leaves) { if (lf.t === 0 && topR < 0) topR = lf.i; if (lf.t === 1) topL = lf.i; }
-  for (const lf of leaves) { const v = (lf.t > 0 && lf.t < 1) || lf.i === topR || lf.i === topL; lf.front.visible = lf.back.visible = v; }
-  if (topR !== topRi) { topRi = topR; setBlock(blockR, 1, topR >= 0 ? leaves[topR] : null); moving = true; }
-  if (topL !== topLi) { topLi = topL; setBlock(blockL, -1, topL >= 0 ? leaves[topL] : null); moving = true; }
-  const k = camKey.x !== cs.x || camKey.y !== cs.w || camKey.z !== cs.tilt + cs.zoom || camKey.w !== par.x + par.y * 7;
-  if (k) { camKey.set(cs.x, cs.w, cs.tilt + cs.zoom, par.x + par.y * 7); placeCamera(); }
-  const now = performance.now();
-  if (moving || drag) lastActive = now;
-  upload(1, now - lastActive <= 220);          // big textures only while nothing moves
-  if (moving || k || dirty) {
-    if (moving || dirty) renderer.shadowMap.needsUpdate = true;
-    renderer.render(scene, camera); dirty = false;
-    // drop quality if this device can't keep up while paper moves
-    if (moving && deltaTime < 200) { frames++; if (deltaTime > 26) slow++; }
-    if (frames >= 45) { if (slow > 22 && tier > 0) { tier--; applyTier(); resize(); } frames = slow = 0; }
-  }
-}
-
-// ---------------------------------------------------------------- pointer: swipe/drag a page in the direction you move, tap to turn
-const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), ndc = new THREE.Vector2();
-function toBook(e) {
-  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(ndc, camera);
-  plane.constant = -.05;
-  return ray.ray.intersectPlane(plane, hit) ? hit.clone() : null;
-}
-let drag = null, down = null, peek = null;
-canvas.addEventListener('pointerdown', e => {
-  if (!started || down) return;
-  canvas.setPointerCapture(e.pointerId);
-  const p = toBook(e);
-  down = { id: e.pointerId, x: e.clientX, y: e.clientY, time: performance.now(), p };
-});
-canvas.addEventListener('pointermove', e => {
-  if (e.pointerType === 'mouse' && !down) {          // parallax + corner peek
-    par.tx = e.clientX / innerWidth * 2 - 1; par.ty = e.clientY / innerHeight * 2 - 1;
-    hover(toBook(e));
-  }
-  if (!down || e.pointerId !== down.id || down.done) return;
-  const dx = e.clientX - down.x, dy = e.clientY - down.y;
-  if (!drag && Math.hypot(dx, dy) > 8) {
-    if (Math.abs(dx) < Math.abs(dy) * .7) { down.done = true; return; }   // vertical gesture: ignore
-    const fwd = dx < 0;
-    if (portrait() && cur > 0 && cur < L && ((fwd && focus === 'L') || (!fwd && focus === 'R'))) {
-      down.done = true; (fwd ? next : prev)(); return;                     // phone: slide to the other page first
-    }
-    const i = fwd ? cur : cur - 1;
-    if (i < 0 || i >= L) { down.done = true; return; }
-    const lf = leaves[i];
-    if (peek && peek.lf === lf) { peek = null; }
-    lf.tw?.kill(); lf.tw = null;
-    lf.dragged = true; lf.dir = fwd ? 1 : -1; lf.bend = 1.3; lf.cornerAmt = .9;
-    lf.corner = (down.p ? down.p.z : .3) >= 0 ? 1 : -1;
-    const p = toBook(e);
-    drag = { lf, fwd, t0: lf.t, x0: p ? p.x : 0, sx: e.clientX, target: lf.t, samples: [] };
-    soundTurn(lf, 0, true);
-    setCursor('grabbing'); hideHint();
-  }
-  if (drag) {
-    const p = toBook(e);
-    const dW = p ? p.x - drag.x0 : (e.clientX - drag.sx) / innerWidth * 2 * W;
-    drag.target = Math.max(0, Math.min(1, drag.t0 - dW / (1.5 * W)));
-    drag.samples.push({ t: drag.target, ms: performance.now() }); if (drag.samples.length > 5) drag.samples.shift();
-  }
-});
-function release(e) {
-  if (!down || e.pointerId !== down.id) return;
-  const tap = !drag && !down.done && performance.now() - down.time < 450 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8;
-  if (drag) {
-    const { lf, fwd, samples } = drag, a = samples[0], b = samples[samples.length - 1];
-    const v = a && b && b.ms > a.ms ? (b.t - a.t) / ((b.ms - a.ms) / 1000) : 0;
-    const to = v > .9 ? 1 : v < -.9 ? 0 : lf.t > .5 ? 1 : 0;
-    const was = cur;
-    lf.bend = 1.2;
-    turn(lf, to, { quiet: true, sound: false, ease: 'power2.out', dur: reduce ? .25 : Math.min(.9, .28 + .8 * Math.abs(to - lf.t)) });
-    if (to !== (fwd ? 0 : 1)) play('bookPlace' + (2 + (Math.random() * 2 | 0)), .24, 1, .3);
-    recount();
-    if (cur !== was) { focus = cur > was ? 'L' : 'R'; if (cur === 0) focus = 'R'; changed(); }
-    drag = null; setCursor('');
-  } else if (tap && down.p && Math.abs(down.p.z) < 1.1) {
-    if (portrait()) (e.clientX > innerWidth / 2 ? next : prev)();
-    else (down.p.x >= 0 ? next : prev)();
-  }
-  down = null;
-}
-canvas.addEventListener('pointerup', release);
-canvas.addEventListener('pointercancel', release);
-canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !down) { par.tx = par.ty = 0; unpeek(); setCursor(''); } });
-let wheelAt = 0;
-canvas.addEventListener('wheel', e => {
-  e.preventDefault();
-  const now = performance.now(); if (now - wheelAt < 420 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 12) return;
-  wheelAt = now; (e.deltaY + e.deltaX > 0 ? next : prev)();
-}, { passive: false });
-
-let cursorNow = '';
-function setCursor(c) { if (c !== cursorNow) { cursorNow = c; canvas.className = c; } }
-function hover(p) {
-  if (!started || drag) return;
-  const onBook = p && Math.abs(p.z) < .5 && Math.abs(p.x) < W;
-  let want = null;
-  if (onBook && p.x > W * .8 && cur < L) want = leaves[cur];
-  if (onBook && p.x < -W * .8 && cur > 0 && !portrait()) want = leaves[cur - 1];
-  setCursor(want ? 'grab' : onBook ? 'point' : '');
-  if (want && want.tw && want !== peek?.lf) want = null;
-  if (want === (peek && peek.lf)) return;
-  unpeek();
-  if (want) {
-    const to = want.t < .5 ? .045 : .955;
-    peek = { lf: want, home: want.t < .5 ? 0 : 1 };
-    want.dir = to > want.t ? 1 : -1; want.bend = 2.4; want.corner = p.z >= 0 ? 1 : -1; want.cornerAmt = 1.4;
-    want.tw = gsap.to(want, { t: to, duration: .55, ease: 'power3.out', onComplete: () => { want.tw = null; } });
-  }
-}
-function unpeek() {
-  if (!peek) return;
-  const { lf, home } = peek; peek = null;
-  if (lf.goal !== home || Math.abs(lf.t - home) > .2) return;   // it became a real turn
-  lf.tw?.kill();
-  lf.tw = gsap.to(lf, { t: home, duration: .45, ease: 'power3.out', onComplete: () => { lf.tw = null; lf.bend = 1.2; } });
-}
-
-// ---------------------------------------------------------------- UI
-const range = $('range'), chapEl = $('chap'), sheetEl = $('sheet'), prevB = $('prev'), nextB = $('next'), menu = $('menu'), mbtn = $('mbtn');
-// chapter ticks on the scale bar
-$('ticks').innerHTML = Array.from({ length: L + 1 }, (_, s) =>
-  `<s class="${CHAPTERS.some(c => c.s === s) ? '' : 'm'}" style="left:${s / L * 100}%"></s>`).join('');
-menu.innerHTML = CHAPTERS.map((c, k) => `${k === 4 || k === 12 ? '<hr>' : ''}<button data-s="${c.s}"><span class="n">${c.n}</span><span class="t">${c.t}</span><span class="p">${c.s === 0 ? 'COVER' : c.s === L ? 'BACK' : String(c.s * 2 - 1).padStart(2, '0')}</span></button>`).join('');
-
-function changed() {
-  const ch = chapterOf(cur);
-  chapEl.innerHTML = `<i>${ch.n === '—' ? '··' : ch.n}</i>${ch.t}`;
-  let sh;
-  if (cur === 0) sh = 'COVER';
-  else if (cur === L) sh = 'BACK COVER';
-  else if (portrait()) sh = `SHEET <b>${pad(focus === 'L' ? cur * 2 - 1 : cur * 2)}</b> / 78`;
-  else sh = `SHEETS <b>${pad(cur * 2 - 1)}–${pad(cur * 2)}</b> / 78`;
-  sheetEl.innerHTML = sh;
-  range.value = cur; range.style.setProperty('--p', cur / L * 100 + '%');
-  prevB.disabled = cur === 0 && focus !== 'L';
-  nextB.disabled = cur === L;
-  menu.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.s === ch.s));
-  want(cur); frame(true); hideHint();
-}
-prevB.onclick = prev; nextB.onclick = next;
-range.oninput = () => range.style.setProperty('--p', range.value / L * 100 + '%');
-range.onchange = () => go(+range.value);
-function toggleMenu(open = !menu.classList.contains('open')) {
-  menu.classList.toggle('open', open); mbtn.setAttribute('aria-expanded', open);
-  if (open) gsap.fromTo(menu.querySelectorAll('button'), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .35, stagger: .025, ease: 'power3.out' });
-}
-mbtn.onclick = e => { e.stopPropagation(); toggleMenu(); };
-menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; toggleMenu(false); go(+b.dataset.s, { focus: 'L' }); };
-addEventListener('pointerdown', e => { if (menu.classList.contains('open') && !menu.contains(e.target) && e.target !== mbtn) toggleMenu(false); });
-
-addEventListener('keydown', e => {
-  if (zoom.classList.contains('open')) { if (e.key === 'Escape') closeZoom(); return; }
-  if (e.key === 'Escape') return toggleMenu(false);
-  if (e.target === range) return;
-  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
-  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
-  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(L);
-});
-
-const fsB = $('fs');
-if (!document.fullscreenEnabled) fsB.style.display = 'none';
-fsB.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-
-const zoom = $('zoom'), zimgs = $('zimgs');
-function openPages() {
-  if (cur === 0) return [0];
-  if (cur === L) return [NP - 1];
-  if (portrait()) return [focus === 'L' ? cur * 2 - 1 : cur * 2];
-  return [cur * 2 - 1, cur * 2];
-}
-$('zm').onclick = () => {
-  zimgs.innerHTML = openPages().map(p => `<img src="${url('hi', p)}" alt="Page ${p}">`).join('');
-  zoom.classList.add('open');
-  gsap.fromTo(zimgs, { opacity: 0, scale: .97 }, { opacity: 1, scale: 1, duration: .4, ease: 'power3.out' });
-  requestAnimationFrame(() => { zoom.scrollLeft = (zimgs.scrollWidth - innerWidth) / 2; });
-};
-function closeZoom() { gsap.to(zimgs, { opacity: 0, duration: .18, onComplete: () => zoom.classList.remove('open') }); }
-$('zx').onclick = closeZoom;
-
-const hint = $('hint'); let hinted = false;
-function hideHint() { if (!hinted && started) { hinted = true; gsap.to(hint, { opacity: 0, duration: .4 }); } }
-
-function noGL() {
-  document.body.classList.add('nogl');
-  $('loader').remove();
-  $('nogl').innerHTML = Array.from({ length: NP }, (_, p) => `<img loading="lazy" src="${url('md', p)}" alt="Page ${p}">`).join('');
-}
-
-// ---------------------------------------------------------------- intro
-resize();
-for (const lf of leaves) shapeLeaf(lf);
-gsap.ticker.add(tick);
-const lt = $('lt');
-lt.innerHTML = lt.textContent.split('').map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
-gsap.from('#lt span', { opacity: 0, y: 14, filter: 'blur(6px)', stagger: .045, duration: .9, ease: 'power3.out' });
-// first textures: cover in full quality, the first spreads in preview quality
-const firstSet = [0, 1, 2, 3, 4];
-let got = 0;
-const firstLoads = firstSet.map(p => bitmap(url(p === 0 ? HI : 'lo', p)).then(bmp => {
-  const lvl = p === 0 ? 3 : 2; uploads.push({ pg: pages[p], lvl, bmp }); pages[p].queued = lvl;
-  gsap.to('#lb', { scaleX: ++got / firstSet.length, duration: .4, ease: 'power2.out' });
-}).catch(() => {}));
-Promise.all([...firstLoads, new Promise(r => setTimeout(r, reduce ? 150 : 900))]).then(() => {
-  upload(99);
-  const f = frameTarget();
-  Object.assign(cs, f, { tilt: f.tilt + .5, zoom: .62 });
-  placeCamera(); renderer.render(scene, camera);
-  const tl = gsap.timeline({ onComplete: () => {
-    introing = false; frame(true);
-    // open the cover once by itself unless the visitor already started
-    if (!reduce) gsap.delayedCall(1.1, () => { if (cur === 0 && !drag && !hinted) go(1); });
-  } });
-  tl.to('#loader', { opacity: 0, duration: .8, ease: 'power2.inOut', onComplete: () => $('loader').remove() })
-    .to(cs, { tilt: f.tilt, zoom: 1, duration: reduce ? .01 : 1.9, ease: 'expo.out' }, '-=.5')
-    .from('header > *, footer > *', { opacity: 0, y: i => i < 2 ? -12 : 12, duration: .8, stagger: .08, ease: 'power3.out' }, '-=1.6')
-    .to(hint, { opacity: 1, duration: .6 }, '-=.6');
-  changed(); hinted = false;
-  started = true;
-});
 </script>
 </body>
 </html>

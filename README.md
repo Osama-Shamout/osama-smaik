@@ -1,7 +1,9 @@
 # Osama Smaik — Architecture Portfolio (3D book)
 
-Real 3D book in WebGL (three.js): bending paper leaves, lamp shadows, page-block thickness, drafting-mat desk. GSAP for motion.
+Page-curl book (StPageFlip, patched for easier drags on phones): paper bends with the mouse or finger, slow magazine-style turns, hard covers, page-block edges. GSAP for motion.
+
+Textures: walnut desk, black leather pad, linen boards, paper grain, from ambientCG (CC0), see `tex/`.
 Pages: PDF rendered to WebP in 4 sizes (`pages/xs` 256, `lo` 560, `md` 1100, `hi` 1600), streamed around the open spread.
-Sound: recorded page turns from Kenney RPG Audio (CC0), see `sound/`.
+Sound: recorded page turns from Mixkit (Mixkit Sound Effects Free License), see `sound/CREDITS.txt`. Played at 50% volume.
 
 Rebuild pages: `pdftoppm -r 190 -png portfolio.pdf src-render/p`, `tools/make_thankyou.py`, then split spreads into halves.
