@@ -4,124 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Osama Smaik — Architecture Portfolio</title>
-<meta name="description" content="Architecture portfolio of Osama Smaik, architectural designer in Amman, Jordan. Flip through the book: BIM design, interiors, villas and commercial projects.">
-<meta name="theme-color" content="#15130f">
+<meta name="description" content="Architecture portfolio of Osama Smaik, architectural designer in Amman, Jordan. Leaf through the book: BIM design, interiors, villas and commercial projects.">
+<meta name="theme-color" content="#101312">
 <meta property="og:title" content="Osama Smaik — Architecture Portfolio">
-<meta property="og:description" content="Flip through the architecture portfolio of Osama Smaik, Amman, Jordan.">
+<meta property="og:description" content="Leaf through the architecture portfolio of Osama Smaik, Amman, Jordan.">
 <meta property="og:image" content="https://osama-shamout.github.io/osama-smaik/og.jpg">
 <meta property="og:type" content="book">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23efebe3'/%3E%3Ctext x='32' y='41' font-family='Arial' font-size='22' text-anchor='middle' fill='%23222' letter-spacing='2'%3EOS%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="pages/lo/00.webp">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="vendor/three.module.min.js">
 <style>
   :root{
-    --ink:#efe9de; --muted:rgba(239,233,222,.55); --line:rgba(239,233,222,.14);
+    --ink:#ece7dc; --muted:rgba(236,231,220,.5); --faint:rgba(236,231,220,.14);
+    --red:#d24b3e; --bg:#101312;
     --ease:cubic-bezier(.22,1,.36,1);
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:#15130f;color:var(--ink);
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
     font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-  body{
-    background:
-      radial-gradient(ellipse 70% 60% at 50% 46%, rgba(255,236,205,.13), transparent 70%),
-      radial-gradient(ellipse at 50% 120%, #2a241c 0%, transparent 60%),
-      linear-gradient(#1b1813,#100e0b);
-  }
-  /* grain */
-  body::after{content:"";position:fixed;inset:-50%;pointer-events:none;opacity:.07;z-index:50;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+  canvas#gl.grab{cursor:grab} canvas#gl.grabbing{cursor:grabbing} canvas#gl.point{cursor:pointer}
 
-  header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
-    padding:max(14px,env(safe-area-inset-top)) clamp(16px,3vw,36px) 0;z-index:20;pointer-events:none}
-  .brand{letter-spacing:.42em;font-weight:400;font-size:clamp(10px,1vw,12px);text-transform:uppercase}
-  .brand small{display:block;color:var(--muted);letter-spacing:.32em;font-weight:300;margin-top:4px;font-size:.85em}
-  .top-actions{display:flex;gap:6px;pointer-events:auto}
+  .ui{position:fixed;z-index:10;pointer-events:none}
+  .ui > *{pointer-events:auto}
+  header.ui{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;
+    padding:max(16px,env(safe-area-inset-top)) clamp(16px,3vw,36px) 0}
+  .brand{pointer-events:none}
+  .brand b{display:block;font-weight:400;letter-spacing:.42em;font-size:clamp(11px,1vw,13px)}
+  .brand span{display:block;margin-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+  .actions{display:flex;gap:6px}
 
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-  .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);
-    background:rgba(255,255,255,.04);border:1px solid var(--line);
-    transition:background .2s var(--ease),transform .2s var(--ease),opacity .2s}
+  .ic{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--faint);
+    transition:background-color .2s var(--ease),scale .16s var(--ease),opacity .2s}
+  .ic::before{content:"";position:absolute;inset:-4px}
   .ic:hover{background:rgba(255,255,255,.1)}
-  .ic:active{transform:scale(.94)}
+  .ic:active{scale:.96}
+  .ic:disabled{opacity:.22;cursor:default}
   .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-  .ic[aria-pressed="false"] .on,.ic[aria-pressed="true"] .off{display:none}
-  .ic:disabled{opacity:.25;cursor:default}
+  .ic .a,.ic .b{position:absolute;transition:opacity .2s cubic-bezier(.2,0,0,1),scale .2s cubic-bezier(.2,0,0,1),filter .2s}
+  .ic[aria-pressed="false"] .a,.ic[aria-pressed="true"] .b{opacity:0;scale:.25;filter:blur(4px)}
+  .pill{height:40px;border-radius:20px;padding:0 16px 0 12px;display:flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--faint);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    transition:background-color .2s var(--ease),scale .16s var(--ease)}
+  .pill:hover{background:rgba(255,255,255,.1)} .pill:active{scale:.96}
+  .pill svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round}
 
-  #stage{position:fixed;left:0;right:0;top:clamp(64px,9vh,92px);bottom:clamp(78px,11vh,104px);
-    display:flex;align-items:center;justify-content:center;perspective:2200px}
-  #shift{position:relative;width:min(94vw,1500px);height:60vh;will-change:transform}
-  #book{width:100%;height:100%}
-  /* the case (hard cover boards) + page-block thickness, sized from the library's bounds */
-  .case,.edge,.floor{position:absolute;pointer-events:none;opacity:0}
-  .floor{border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);filter:blur(6px)}
-  .case{border-radius:4px;background:
-      linear-gradient(90deg,rgba(255,255,255,.05),transparent 8%,transparent 92%,rgba(255,255,255,.05)),
-      repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px),
-      #2b2620;
-    box-shadow:0 30px 60px -18px rgba(0,0,0,.8),0 10px 22px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05)}
-  .edge{background:repeating-linear-gradient(90deg,#f3efe6 0 1px,#d8d1c4 1px 2px,#ebe6dc 2px 3px)}
-  .edge.l{border-radius:3px 0 0 3px;box-shadow:inset 6px 0 8px -6px rgba(0,0,0,.35)}
-  .edge.r{border-radius:0 3px 3px 0;box-shadow:inset -6px 0 8px -6px rgba(0,0,0,.35)}
+  /* title block */
+  footer.ui{left:0;right:0;bottom:0;padding:0 clamp(14px,3vw,36px) max(16px,env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:clamp(10px,2vw,24px)}
+  .ic.big{width:48px;height:48px}
+  .tb{min-width:0;display:flex;flex-direction:column;gap:6px;padding-bottom:2px}
+  .tb-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0}
+  .chap{font-size:clamp(11px,1.1vw,13px);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .chap i{font-style:normal;font-family:var(--mono);color:var(--red);margin-right:10px;letter-spacing:.06em}
+  .sheet{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sheet b{color:var(--ink);font-weight:500}
+  .scale{position:relative;height:26px}
+  .scale .ticks{position:absolute;left:7px;right:7px;top:13px;height:8px;pointer-events:none}
+  .scale .ticks s{position:absolute;top:0;width:1px;height:8px;background:var(--muted)}
+  .scale .ticks s.m{height:5px;top:3px;background:var(--faint)}
+  input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:26px;background:transparent;cursor:pointer}
+  input[type=range]:focus-visible{outline:1px solid var(--muted);outline-offset:2px;border-radius:4px}
+  input[type=range]::-webkit-slider-runnable-track{height:1px;background:linear-gradient(90deg,var(--ink) var(--p,0%),var(--faint) var(--p,0%))}
+  input[type=range]::-moz-range-track{height:1px;background:var(--faint)}
+  input[type=range]::-moz-range-progress{height:1px;background:var(--ink)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-6px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--ink)}
+  input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink)}
 
-  .page{background:#f4f1ea;overflow:hidden}
-  .page img{width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none;
-    transition:filter .5s var(--ease);background:#efebe3}
-  .page img.blur{filter:blur(6px)}
-  /* spine shading + paper sheen on every inner page */
-  .page::after{content:"";position:absolute;inset:0;pointer-events:none}
-  .page.lp::after{background:linear-gradient(270deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.08) 2.2%,rgba(255,255,255,.08) 4%,transparent 9%),
-      linear-gradient(90deg,rgba(0,0,0,.06),transparent 3%)}
-  .page.rp::after{background:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.08) 2.2%,rgba(255,255,255,.08) 4%,transparent 9%),
-      linear-gradient(270deg,rgba(0,0,0,.06),transparent 3%)}
-  .portrait .page.lp::after{background:linear-gradient(90deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.06) 2.5%,transparent 8%)}
-  .page.hard::after{background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 3%,transparent 97%,rgba(0,0,0,.06)),
-      linear-gradient(120deg,rgba(255,255,255,.14),transparent 40%)}
-  .page.hard.back::after{background:linear-gradient(270deg,rgba(0,0,0,.18),transparent 3%),linear-gradient(120deg,rgba(255,255,255,.12),transparent 40%)}
+  .hint{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 92px);translate:-50% 0;z-index:9;
+    font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);white-space:nowrap;pointer-events:none;opacity:0}
 
-  footer{position:fixed;left:0;right:0;bottom:0;z-index:20;
-    padding:0 clamp(14px,3vw,36px) max(16px,env(safe-area-inset-bottom));
-    display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(10px,2vw,22px)}
-  .nav{display:flex;gap:8px;align-items:center}
-  .ic.big{width:46px;height:46px}
-  .track{display:flex;flex-direction:column;gap:8px;min-width:0}
-  .count{font-size:11px;letter-spacing:.28em;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
-  .count b{color:var(--ink);font-weight:400}
-  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
-  input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--ink) var(--p,0%),var(--line) var(--p,0%))}
-  input[type=range]::-moz-range-track{height:2px;background:var(--line)}
-  input[type=range]::-moz-range-progress{height:2px;background:var(--ink)}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;margin-top:-6px;
-    background:var(--ink);box-shadow:0 0 0 5px rgba(239,233,222,.12)}
-  input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--ink)}
-
-  .hint{position:fixed;left:50%;bottom:clamp(86px,13vh,120px);transform:translateX(-50%);z-index:21;
-    font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);white-space:nowrap;pointer-events:none;opacity:0}
+  /* projects drawer */
+  #menu{position:fixed;z-index:30;top:max(64px,calc(env(safe-area-inset-top) + 56px));right:clamp(16px,3vw,36px);
+    width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 200px);overflow:auto;border-radius:16px;padding:8px;
+    background:rgba(20,24,23,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.5);
+    opacity:0;translate:0 -6px;pointer-events:none;transition:opacity .22s var(--ease),translate .22s var(--ease)}
+  #menu.open{opacity:1;translate:0 0;pointer-events:auto}
+  #menu button{width:100%;display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;gap:8px;text-align:left;
+    padding:11px 10px;border-radius:8px;transition:background-color .15s}
+  #menu button:hover,#menu button:focus-visible{background:rgba(255,255,255,.07);outline:none}
+  #menu button.on{background:rgba(255,255,255,.1)}
+  #menu .n{font-family:var(--mono);font-size:11px;color:var(--red)}
+  #menu .t{font-size:13px;letter-spacing:.02em;text-wrap:balance}
+  #menu .p{font-family:var(--mono);font-size:10px;color:var(--muted)}
+  #menu hr{border:0;height:1px;background:rgba(255,255,255,.07);margin:4px 10px}
 
   /* loader */
-  #loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#15130f}
+  #loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg)}
   #loader .t{letter-spacing:.6em;font-weight:300;font-size:clamp(14px,2.2vw,22px);text-align:center;padding-left:.6em}
   #loader .t span{display:inline-block}
-  #loader .bar{width:min(240px,60vw);height:1px;background:var(--line);margin:22px auto 0;overflow:hidden}
-  #loader .bar i{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left}
-  #loader .s{margin-top:14px;font-size:10px;letter-spacing:.4em;color:var(--muted);text-align:center;text-transform:uppercase}
+  #loader .bar{position:relative;width:min(260px,60vw);height:1px;background:var(--faint);margin:24px auto 0}
+  #loader .bar i{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left}
+  #loader .s{margin-top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--muted);text-align:center;text-transform:uppercase;font-variant-numeric:tabular-nums}
 
   /* zoom viewer */
-  #zoom{position:fixed;inset:0;z-index:80;background:rgba(10,9,7,.96);display:none;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
+  #zoom{position:fixed;inset:0;z-index:80;background:rgba(9,11,10,.97);display:none;overflow:auto;-webkit-overflow-scrolling:touch}
   #zoom.open{display:block}
-  #zoom .imgs{display:flex;gap:0;width:max-content;min-width:100%;min-height:100%;align-items:center;justify-content:center;padding:70px 20px 40px}
-  #zoom img{width:min(1600px,190vw);height:auto;display:block;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-  #zoom .x{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:2}
-  #zoom .zt{position:fixed;top:max(24px,env(safe-area-inset-top));left:20px;font-size:10px;letter-spacing:.35em;color:var(--muted);text-transform:uppercase}
+  #zoom .imgs{display:flex;width:max-content;min-width:100%;min-height:100%;align-items:center;justify-content:center;padding:76px 20px 40px}
+  #zoom img{width:min(1600px,190vw);height:auto;display:block;outline:1px solid oklch(1 0 0 / .1);outline-offset:-1px}
+  #zoom .x{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:2;background:rgba(20,24,23,.9)}
+  #zoom .zt{position:fixed;top:max(28px,calc(env(safe-area-inset-top) + 12px));left:20px;font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
 
+  #nogl{display:none;position:fixed;inset:0;overflow:auto;padding:90px 12px 40px;background:var(--bg)}
+  #nogl img{display:block;width:min(1100px,100%);height:auto;margin:0 auto 12px}
+  .nogl #nogl{display:block}
+
+  @media (max-height:520px){ .hint{display:none} }
   @media (max-width:640px){
-    .brand small{display:none}
-    .ic{width:36px;height:36px}
-    .ic.big{width:42px;height:42px}
+    .brand span{display:none}
+    .pill span{display:none} .pill{padding:0 12px}
+    .ic.big{width:44px;height:44px}
+    .chap{font-size:11px;letter-spacing:.1em}
+    .tb-row{flex-direction:column;align-items:center;gap:2px}
   }
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -129,264 +131,645 @@
   <div>
     <div class="t" id="lt">OSAMA SMAIK</div>
     <div class="bar"><i id="lb"></i></div>
-    <div class="s">Architecture Portfolio</div>
+    <div class="s" id="ls">Architecture Portfolio</div>
   </div>
 </div>
 
-<header>
-  <div class="brand">Osama Smaik<small>Architecture Portfolio · 2025–2026</small></div>
-  <div class="top-actions">
-    <button class="ic" id="snd" aria-pressed="true" aria-label="Page sound" title="Sound">
-      <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>
+<canvas id="gl" tabindex="0" aria-label="Portfolio book. Use the arrow keys or drag a page to turn it."></canvas>
+
+<header class="ui">
+  <div class="brand"><b>OSAMA SMAIK</b><span>Architecture Portfolio · A4 · 78 sheets · 2025–26</span></div>
+  <div class="actions">
+    <button class="pill" id="mbtn" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Projects</span>
     </button>
-    <button class="ic" id="zm" aria-label="Zoom into these pages" title="Zoom">
+    <button class="ic" id="snd" aria-pressed="true" aria-label="Page sound">
+      <svg class="a" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+      <svg class="b" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    </button>
+    <button class="ic" id="zm" aria-label="Zoom into the open pages">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg>
     </button>
-    <button class="ic" id="fs" aria-label="Full screen" title="Full screen">
+    <button class="ic" id="fs" aria-label="Full screen">
       <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
   </div>
 </header>
 
-<main id="stage">
-  <div id="shift">
-    <div class="floor" id="floor"></div>
-    <div class="case" id="case"></div>
-    <div class="edge l" id="edgeL"></div>
-    <div class="edge r" id="edgeR"></div>
-    <div id="book"></div>
-  </div>
-</main>
+<nav id="menu" aria-label="Projects"></nav>
 
-<div class="hint" id="hint">Drag a corner · or tap to turn</div>
+<div class="hint" id="hint">Drag a page corner · or tap</div>
 
-<footer>
-  <div class="nav"><button class="ic big" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
-  <div class="track">
-    <div class="count" id="count"><b>Cover</b></div>
-    <input type="range" id="range" min="0" max="79" value="0" aria-label="Jump to page">
+<footer class="ui">
+  <button class="ic big" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="tb">
+    <div class="tb-row"><div class="chap" id="chap"></div><div class="sheet" id="sheet"></div></div>
+    <div class="scale"><div class="ticks" id="ticks"></div><input type="range" id="range" min="0" max="40" value="0" aria-label="Jump through the book"></div>
   </div>
-  <div class="nav"><button class="ic big" id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <button class="ic big" id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </footer>
 
 <div id="zoom" role="dialog" aria-label="Zoomed pages">
-  <div class="zt" id="zt"></div>
+  <div class="zt">Pinch or scroll to read</div>
   <button class="ic x" id="zx" aria-label="Close zoom"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="imgs" id="zimgs"></div>
 </div>
+<div id="nogl"></div>
 
 <script src="vendor/gsap.min.js"></script>
-<script src="vendor/page-flip.browser.js"></script>
-<script>
-(() => {
-  const N = 80;                         // cover + 78 inner pages + thank-you back cover
-  const pad = i => String(i).padStart(2, '0');
-  const lo = i => `pages/lo/${pad(i)}.webp`;
-  const hi = i => `pages/hi/${pad(i)}.webp`;
-  const book = document.getElementById('book');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
 
-  // ---------- pages ----------
-  const imgs = [];
-  for (let i = 0; i < N; i++) {
-    const d = document.createElement('div');
-    const hard = i === 0 || i === N - 1;
-    d.className = 'page ' + (hard ? 'hard' + (i === N - 1 ? ' back' : '') : (i % 2 ? 'lp' : 'rp'));
-    if (hard) d.dataset.density = 'hard';
-    const img = new Image();
-    img.alt = i === 0 ? 'Cover — Architecture Portfolio, Osama Smaik'
-            : i === N - 1 ? 'Thank you — Osama Smaik, contact details' : `Portfolio page ${i}`;
-    img.decoding = 'async'; img.draggable = false;
-    d.appendChild(img); book.appendChild(d); imgs.push(img);
-  }
-  const state = new Array(N).fill(0);     // 0 none, 1 lo, 2 hi
-  function load(i, wantHi) {
-    if (i < 0 || i >= N) return;
-    const img = imgs[i];
-    if (!state[i]) { img.src = lo(i); img.classList.add('blur'); state[i] = 1;
-      img.decode?.().then(() => {}, () => {}); }
-    if (wantHi && state[i] < 2) {
-      state[i] = 2;
-      const h = new Image(); h.decoding = 'async'; h.src = hi(i);
-      (h.decode ? h.decode() : new Promise(r => h.onload = r)).then(() => {
-        img.src = h.src; img.classList.remove('blur');
-      }, () => { state[i] = 1; });
-    }
-  }
-  function around(p) {
-    for (let k = -3; k <= 5; k++) load(p + k, Math.abs(k) <= 3 || k === 4);
-    for (let k = 6; k <= 12; k++) load(p + k, false);
-  }
-  load(N - 1, false);
+// ---------------------------------------------------------------- constants
+const NP = 80, L = 40;                 // 80 pages = 40 leaves (cover … thank-you)
+const W = 842 / 595;                   // page width (height = 1)
+const GAP = 0.0021;                    // leaf thickness
+const SEG = 60;                        // bend resolution
+const LAM = 0.032 * W, G = 0.34;       // gutter curve
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = Math.min(screen.width, screen.height) < 700;
+const HI = small ? 'md' : 'hi';
+const pad = i => String(i).padStart(2, '0');
+const url = (lvl, p) => `pages/${lvl}/${pad(p)}.webp`;
+const $ = id => document.getElementById(id);
 
-  // ---------- sound (synthesised: no files) ----------
-  let ac = null, soundOn = localStorage.getItem('os-snd') !== '0';
-  const sndBtn = document.getElementById('snd');
-  sndBtn.setAttribute('aria-pressed', soundOn);
-  function ctx() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-    if (ac && ac.state === 'suspended') ac.resume(); return ac; }
-  addEventListener('pointerdown', ctx, { once: true });
-  function flipSound(hard) {
-    if (!soundOn) return; const a = ctx(); if (!a) return;
-    const t = a.currentTime, dur = hard ? .55 : .42;
-    const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), ch = buf.getChannelData(0);
-    let b = 0; for (let i = 0; i < ch.length; i++) { b = .86 * b + .14 * (Math.random() * 2 - 1); ch[i] = b; }
-    const src = a.createBufferSource(); src.buffer = buf;
-    const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .7;
-    bp.frequency.setValueAtTime(hard ? 700 : 1400, t); bp.frequency.exponentialRampToValueAtTime(hard ? 260 : 520, t + dur);
-    const g = a.createGain(); g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(hard ? .55 : .42, t + .05);
-    g.gain.setValueAtTime(hard ? .45 : .3, t + dur * .55);
-    g.gain.exponentialRampToValueAtTime(.001, t + dur);
-    src.connect(bp).connect(g).connect(a.destination); src.start(t);
-    // soft "slap" as the page lands
-    const o = a.createOscillator(), og = a.createGain(); o.type = 'sine';
-    o.frequency.setValueAtTime(hard ? 120 : 180, t + dur * .8); o.frequency.exponentialRampToValueAtTime(60, t + dur + .08);
-    og.gain.setValueAtTime(0, t + dur * .8); og.gain.linearRampToValueAtTime(hard ? .22 : .08, t + dur * .82);
-    og.gain.exponentialRampToValueAtTime(.001, t + dur + .12);
-    o.connect(og).connect(a.destination); o.start(t + dur * .8); o.stop(t + dur + .15);
-  }
-  sndBtn.onclick = () => { soundOn = !soundOn; sndBtn.setAttribute('aria-pressed', soundOn); localStorage.setItem('os-snd', soundOn ? '1' : '0'); if (soundOn) ctx(); };
+const CHAPTERS = [
+  { s: 0,  n: '—',  t: 'Cover' },
+  { s: 1,  n: '—',  t: 'Portfolio' },
+  { s: 2,  n: '—',  t: 'Index' },
+  { s: 3,  n: '—',  t: 'Profile & Experience' },
+  { s: 4,  n: '01', t: 'Adrenaline Valley Adventure Center' },
+  { s: 9,  n: '02', t: 'Firefly Burger Restaurant' },
+  { s: 15, n: '03', t: 'Islamic-French Residential Villa' },
+  { s: 19, n: '04', t: 'Firefly Burger — Basra Branch' },
+  { s: 23, n: '05', t: 'Oh My Grill Restaurant (OMG)' },
+  { s: 29, n: '06', t: 'Industrial Administration Building' },
+  { s: 33, n: '07', t: 'Chocolate Retail Store' },
+  { s: 37, n: '08', t: 'Luxurious Neoclassical Twin Villas' },
+  { s: 40, n: '—',  t: 'Thank You · Contact' },
+];
+const chapterOf = s => CHAPTERS.reduce((a, c) => c.s <= s ? c : a, CHAPTERS[0]);
 
-  // ---------- book ----------
-  // the frame must have exactly the book's ratio: the library draws hard pages from the frame's top
-  const stage = document.getElementById('stage'), shiftEl = document.getElementById('shift');
-  function fit() {
-    const sw = Math.min(stage.clientWidth * (innerWidth < 640 ? .96 : .94), 2 * 1100);
-    const sh = stage.clientHeight;
-    const ratio = sw < 600 ? 842 / 595 : 2 * 842 / 595;
-    const w = Math.floor(Math.min(sw, sh * ratio));
-    shiftEl.style.width = w + 'px'; shiftEl.style.height = Math.floor(w / ratio) + 'px';
+// ---------------------------------------------------------------- renderer
+const canvas = $('gl');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) { noGL(); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+const scene = new THREE.Scene();
+const BG = new THREE.Color('#0d100f');
+scene.background = BG;
+scene.fog = new THREE.Fog(BG, 6, 14);
+const camera = new THREE.PerspectiveCamera(24, 1, 0.05, 60);
+
+// lights: a warm desk lamp from top-left + soft room light
+scene.add(new THREE.HemisphereLight('#fff7ec', '#2a2622', 1.5));
+const lamp = new THREE.SpotLight('#fff1dc', 2.5, 0, 0.62, 0.9, 0);
+lamp.position.set(-1.5, 5.4, 2.6);
+lamp.castShadow = true;
+lamp.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+lamp.shadow.bias = -0.00025; lamp.shadow.normalBias = 0.012;
+lamp.shadow.camera.near = 2; lamp.shadow.camera.far = 10;
+lamp.shadow.radius = 4;
+scene.add(lamp, lamp.target);
+
+// ---------------------------------------------------------------- drafting mat + desk
+function matTexture() {
+  const c = document.createElement('canvas'); c.width = 2560; c.height = 1560;
+  const g = c.getContext('2d');
+  g.fillStyle = '#18211f'; g.fillRect(0, 0, c.width, c.height);
+  const cell = 2560 / 120;                           // ~1 cm cells (page height = 21 cm)
+  for (let x = 0, i = 0; x < c.width; x += cell, i++) {
+    g.fillStyle = i % 5 ? 'rgba(220,235,228,.06)' : 'rgba(220,235,228,.13)'; g.fillRect(Math.round(x), 0, 1, c.height);
   }
-  fit();
-  const pf = new St.PageFlip(book, {
-    width: 842, height: 595, size: 'stretch',
-    minWidth: 300, maxWidth: 1100, minHeight: 150, maxHeight: 780,
-    showCover: true, usePortrait: true, autoSize: true,
-    drawShadow: true, maxShadowOpacity: .55,
-    flippingTime: reduce ? 350 : 950, mobileScrollSupport: false,
-    showPageCorners: true, swipeDistance: 24, startZIndex: 2,
+  for (let y = 0, i = 0; y < c.height; y += cell, i++) {
+    g.fillStyle = i % 5 ? 'rgba(220,235,228,.06)' : 'rgba(220,235,228,.13)'; g.fillRect(0, Math.round(y), c.width, 1);
+  }
+  // ruler ticks + numbers along the mat edges
+  g.fillStyle = 'rgba(230,240,235,.35)'; g.font = '500 13px "IBM Plex Mono", monospace';
+  for (let x = cell, i = 1; x < c.width - cell; x += cell, i++) {
+    const h = i % 5 ? 8 : 16; g.fillRect(Math.round(x), 0, 1, h); g.fillRect(Math.round(x), c.height - h, 1, h);
+    if (i % 5 === 0) g.fillText(String(i), Math.round(x) + 3, 30);
+  }
+  for (let y = cell, i = 1; y < c.height - cell; y += cell, i++) {
+    const h = i % 5 ? 8 : 16; g.fillRect(0, Math.round(y), h, 1); g.fillRect(c.width - h, Math.round(y), h, 1);
+  }
+  // 45/30/60 angle guides, like a cutting mat
+  g.strokeStyle = 'rgba(220,235,228,.07)'; g.lineWidth = 1;
+  [[0, c.height, Math.PI / 4], [c.width, c.height, Math.PI * 3 / 4]].forEach(([x, y, a]) => {
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 3000, y - Math.sin(a) * 3000); g.stroke();
   });
-  // portrait mode when the stage is narrower than one landscape page spread can use
-  pf.loadFromHTML(document.querySelectorAll('#book .page'));
+  g.fillStyle = 'rgba(230,240,235,.28)'; g.font = '500 15px "IBM Plex Mono", monospace';
+  g.fillText('OSAMA SMAIK  ·  ARCHITECTURE PORTFOLIO  ·  SCALE 1:1  ·  A4 LANDSCAPE', cell * 2 + 6, c.height - cell * 1.3);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t;
+}
+const MAT_W = 120 / 21, MAT_H = MAT_W * 1560 / 2560;
+const mat = new THREE.Mesh(new THREE.PlaneGeometry(MAT_W, MAT_H),
+  new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }));
+mat.rotation.x = -Math.PI / 2; mat.position.set(0, 0.0005, 0.06); mat.receiveShadow = true;
+scene.add(mat);
+const desk = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: '#141110', roughness: 1 }));
+desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; scene.add(desk);
+document.fonts?.ready.then(() => { mat.material.map = matTexture(); mat.material.needsUpdate = true; dirty = true; });
 
-  const shift = document.getElementById('shift');
-  const caseEl = document.getElementById('case'), eL = document.getElementById('edgeL'), eR = document.getElementById('edgeR'), floor = document.getElementById('floor');
-  const range = document.getElementById('range'), count = document.getElementById('count');
-  const prev = document.getElementById('prev'), next = document.getElementById('next');
-  let cur = 0;
-
-  function isPortrait() { return pf.getOrientation() === 'portrait'; }
-  function layout(animate) {
-    const r = pf.getBoundsRect(); if (!r) return;
-    const portrait = isPortrait();
-    document.body.classList.toggle('portrait', portrait);
-    const pw = r.pageWidth, H = r.height, top = r.top;
-    // which halves are visible?
-    let left = r.left, width = r.width, dx = 0;
-    if (!portrait) {
-      if (cur === 0) { left = r.left + pw; width = pw; dx = -pw / 2; }
-      else if (cur >= N - 1) { width = pw; dx = pw / 2; }
-    } else { left = r.left + (r.width - pw) / 2; width = pw; }
-    if (portrait) { left = r.left + pw; }
-    const T = Math.max(3, Math.min(16, pw * .022));   // full block thickness
-    const done = cur / (N - 1);
-    const wl = (portrait ? 0 : T * done), wr = (portrait ? T * .6 : T * (1 - done));
-    const d = animate && !reduce ? .9 : 0, ease = 'power3.inOut';
-    const showL = !portrait && cur > 0, showR = cur < N - 1;
-    const m = Math.max(4, pw * .012);
-    gsap.to(shift, { x: dx, duration: d, ease });
-    gsap.to(caseEl, { left: left - m - (showL ? wl : 0), top: top - m, width: width + 2 * m + (showL ? wl : 0) + (showR ? wr : 0), height: H + 2 * m, opacity: 1, duration: d, ease });
-    gsap.to(eL, { left: left - wl, top: top + 1.5, width: wl, height: H - 1, opacity: showL ? 1 : 0, duration: d, ease });
-    gsap.to(eR, { left: left + width, top: top + 1.5, width: wr, height: H - 1, opacity: showR ? 1 : 0, duration: d, ease });
-    gsap.to(floor, { left: left - width * .04, top: top + H * .9, width: width * 1.08, height: H * .22, opacity: 1, duration: d, ease });
-  }
-
-  function ui() {
-    const portrait = isPortrait();
-    let label;
-    if (cur === 0) label = '<b>Cover</b>';
-    else if (cur >= N - 1) label = '<b>Thank you</b>';
-    else if (portrait) label = `<b>${cur}</b> / ${N - 2}`;
-    else { const a = cur % 2 ? cur : cur - 1; label = `<b>${a}–${a + 1}</b> / ${N - 2}`; }
-    count.innerHTML = label;
-    range.value = cur; range.style.setProperty('--p', (cur / (N - 1) * 100) + '%');
-    prev.disabled = cur === 0; next.disabled = cur >= N - 1;
-  }
-
-  pf.on('flip', e => { cur = e.data; around(cur); ui(); layout(true); });
-  let lastState = 'read';
-  pf.on('changeState', e => {
-    if (e.data === 'flipping' && lastState !== 'flipping') {
-      const p = pf.getCurrentPageIndex();
-      flipSound(p === 0 || p >= N - 2);
-      // leaving a closed cover: slide the book back to centre while the cover swings open
-      if (!isPortrait() && (cur === 0 || cur >= N - 1)) gsap.to(shift, { x: 0, duration: .9, ease: 'power3.inOut' });
-      hideHint();
-    }
-    lastState = e.data;
-  });
-  pf.on('changeOrientation', () => { ui(); layout(false); });
-  pf.on('update', () => layout(false));
-  addEventListener('resize', () => requestAnimationFrame(() => { fit(); pf.update(); layout(false); }));
-
-  prev.onclick = () => pf.flipPrev('bottom');
-  next.onclick = () => pf.flipNext('bottom');
-  range.oninput = () => { range.style.setProperty('--p', (range.value / (N - 1) * 100) + '%'); };
-  range.onchange = () => { const v = +range.value; around(v); pf.turnToPage(v); cur = pf.getCurrentPageIndex(); flipSound(false); ui(); layout(true); };
-  addEventListener('keydown', e => {
-    if (zoom.classList.contains('open')) { if (e.key === 'Escape') closeZoom(); return; }
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); pf.flipNext(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); pf.flipPrev(); }
-    else if (e.key === 'Home') { pf.turnToPage(0); cur = 0; ui(); layout(true); }
-    else if (e.key === 'End') { around(N - 1); pf.turnToPage(N - 1); cur = N - 1; ui(); layout(true); }
-  });
-
-  // full screen
-  const fsBtn = document.getElementById('fs');
-  if (!document.fullscreenEnabled) fsBtn.style.display = 'none';
-  fsBtn.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-
-  // zoom viewer: the visible page(s) at full resolution, native pinch + scroll
-  const zoom = document.getElementById('zoom'), zimgs = document.getElementById('zimgs'), zt = document.getElementById('zt');
-  function visiblePages() {
-    if (cur === 0 || cur >= N - 1 || isPortrait()) return [cur];
-    const a = cur % 2 ? cur : cur - 1; return [a, a + 1];
-  }
-  document.getElementById('zm').onclick = () => {
-    const ps = visiblePages();
-    zimgs.innerHTML = ps.map(p => `<img src="${hi(p)}" alt="${imgs[p].alt}">`).join('');
-    zt.textContent = 'Pinch or scroll to explore';
-    zoom.classList.add('open'); zoom.scrollTo(0, 0);
-    gsap.fromTo(zimgs, { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: .45, ease: 'power3.out' });
-    const sw = zimgs.scrollWidth; zoom.scrollLeft = (sw - innerWidth) / 2;
-  };
-  function closeZoom() { gsap.to(zimgs, { opacity: 0, duration: .2, onComplete: () => zoom.classList.remove('open') }); }
-  document.getElementById('zx').onclick = closeZoom;
-
-  // hint
-  const hint = document.getElementById('hint'); let hinted = false;
-  function hideHint() { if (!hinted) { hinted = true; gsap.to(hint, { opacity: 0, duration: .4 }); } }
-
-  // ---------- intro ----------
-  const lb = document.getElementById('lb'), lt = document.getElementById('lt');
-  lt.innerHTML = lt.textContent.split('').map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
-  gsap.from('#lt span', { opacity: 0, y: 14, filter: 'blur(6px)', stagger: .045, duration: .9, ease: 'power3.out' });
-  const first = [0, 1, 2, 3, 4].map(i => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = i ? lo(i) : hi(0); }));
-  let loaded = 0; first.forEach(p => p.then(() => gsap.to(lb, { scaleX: ++loaded / first.length, duration: .4, ease: 'power2.out' })));
-  const minTime = new Promise(r => setTimeout(r, reduce ? 200 : 1500));
-  Promise.all([...first, minTime]).then(() => {
-    around(0); imgs[0].src = hi(0); imgs[0].classList.remove('blur'); state[0] = 2;
-    layout(false); ui();
-    const tl = gsap.timeline();
-    tl.to('#loader', { opacity: 0, duration: .7, ease: 'power2.inOut', onComplete: () => document.getElementById('loader').remove() })
-      .from('#stage', { y: 60, rotateX: 18, scale: .9, opacity: 0, duration: 1.4, ease: 'expo.out', transformOrigin: '50% 80%' }, '-=.35')
-      .from('header,footer', { opacity: 0, y: i => i ? 20 : -20, duration: .9, ease: 'power3.out' }, '-=1')
-      .to(hint, { opacity: 1, duration: .6 }, '-=.4');
-    // open the cover once by itself, unless the visitor already started
-    setTimeout(() => { if (cur === 0 && !hinted) pf.flipNext('bottom'); }, reduce ? 99999 : 3400);
-  });
+// ---------------------------------------------------------------- paper
+const placeholder = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 4;
+  const g = c.getContext('2d'); g.fillStyle = '#eeeae2'; g.fillRect(0, 0, 4, 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
+
+// darken paper towards the gutter and slightly at the fore-edge
+function paperShader(m) {
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vS;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvS = uv.x;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vS;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        diffuseColor.rgb *= mix(.58, 1., smoothstep(0., .085, vS)) * mix(.9, 1., smoothstep(1., .975, vS));`);
+  };
+  m.customProgramCacheKey = () => 'paper';
+}
+
+const leaves = [];
+const hR = i => (L - 1 - i) * GAP;       // pivot height while resting on the right
+const hL = i => i * GAP;                 // … and on the left
+const RISE = (() => { let y = 0; const ds = W / SEG; for (let j = 1; j <= SEG; j++) y += Math.sin(G * Math.exp(-((j - .5) * ds) / LAM)) * ds; return y; })();
+
+function leafGeometry() {
+  const g = new THREE.BufferGeometry(), n = (SEG + 1) * 2;
+  const uv = new Float32Array(n * 2), idx = [];
+  for (let j = 0; j <= SEG; j++) {
+    uv[j * 2] = j / SEG; uv[j * 2 + 1] = 1;
+    uv[(SEG + 1 + j) * 2] = j / SEG; uv[(SEG + 1 + j) * 2 + 1] = 0;
+    if (j < SEG) { const a = j, b = j + 1, c = SEG + 1 + j, d = SEG + 2 + j; idx.push(a, c, b, b, c, d); }
+  }
+  g.setIndex(idx);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
+
+for (let i = 0; i < L; i++) {
+  const geo = leafGeometry();
+  const fm = new THREE.MeshStandardMaterial({ map: placeholder, roughness: .88, metalness: 0, side: THREE.FrontSide, shadowSide: THREE.DoubleSide });
+  const bm = new THREE.MeshStandardMaterial({ map: placeholder, roughness: .88, metalness: 0, side: THREE.BackSide });
+  paperShader(fm); paperShader(bm);
+  const front = new THREE.Mesh(geo, fm), back = new THREE.Mesh(geo, bm);
+  front.castShadow = true; front.receiveShadow = back.receiveShadow = true;
+  front.frustumCulled = back.frustumCulled = false;
+  scene.add(front, back);
+  leaves.push({ i, geo, front, back, fm, bm, t: 0, lastT: -1, dir: 1, bend: 1.25, hard: i === 0 || i === L - 1, tw: null });
+}
+
+function shapeLeaf(lf) {
+  const t = lf.t, s1 = Math.sin(Math.PI * t), c1 = Math.cos(Math.PI * t);
+  const tt = lf.dir > 0 ? t : 1 - t;
+  const B = lf.hard ? 0.16 : lf.bend;
+  const k = lf.dir * s1 * (0.95 * (1 - tt) - 0.32 * tt) * B;
+  const py = hR(lf.i) + (hL(lf.i) - hR(lf.i)) * t + s1 * 0.02;
+  const p = lf.geo.attributes.position.array, ds = W / SEG;
+  let x = 0, y = 0;
+  for (let j = 0; j <= SEG; j++) {
+    if (j > 0) {
+      const sm = (j - .5) * ds;
+      const a = Math.PI * t + k * (sm / W - .5) + G * Math.exp(-sm / LAM) * c1;
+      x += Math.cos(a) * ds; y += Math.sin(a) * ds;
+    }
+    const o = j * 3, o2 = (SEG + 1 + j) * 3;
+    p[o] = p[o2] = x; p[o + 1] = p[o2 + 1] = py + y; p[o + 2] = -.5; p[o2 + 2] = .5;
+  }
+  lf.geo.attributes.position.needsUpdate = true;
+  lf.geo.computeVertexNormals();
+}
+
+// page-block thickness (the stacked sheets under the top leaf on each side)
+function edgeTexture() {
+  const c = document.createElement('canvas'); c.width = 8; c.height = 256;
+  const g = c.getContext('2d');
+  for (let y = 0; y < 256; y++) {
+    const v = 226 + Math.round(Math.random() * 22) - (y % 2 ? 16 : 0);
+    g.fillStyle = `rgb(${v},${v - 4},${v - 12})`; g.fillRect(0, y, 8, 1);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+const edgeTex = edgeTexture();
+const hidden = new THREE.MeshBasicMaterial({ visible: false });
+function makeBlock(side) {
+  const tex = edgeTex.clone();
+  const em = new THREE.MeshStandardMaterial({ map: tex, roughness: .95 });
+  const gm = new THREE.MeshStandardMaterial({ color: '#8a8478', roughness: 1 });
+  const mats = side > 0 ? [em, gm, hidden, hidden, em, em] : [gm, em, hidden, hidden, em, em];
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mats);
+  m.castShadow = m.receiveShadow = true; m.userData.tex = tex; scene.add(m); return m;
+}
+const blockR = makeBlock(1), blockL = makeBlock(-1);
+function setBlock(m, side, h) {
+  m.visible = h > 0.0005;
+  if (!m.visible) return;
+  const x0 = .03 * W, x1 = W * .996;
+  m.scale.set(x1 - x0, h, .996);
+  m.position.set(side * (x0 + x1) / 2, h / 2, 0);
+  m.userData.tex.repeat.set(1, h / (GAP * 128));
+}
+
+// ---------------------------------------------------------------- textures (streamed around the open spread)
+const pages = Array.from({ length: NP }, (_, p) => ({ p, lvl: 0, queued: 0, want: 1, busy: false, tex: null, xs: null }));
+const LV = { xs: 1, lo: 2, [HI]: 3 }, LVN = { 1: 'xs', 2: 'lo', 3: HI };
+const matOf = p => p % 2 ? leaves[(p - 1) / 2].bm : leaves[p / 2].fm;
+const spreadOf = p => Math.floor((p + 1) / 2);
+const uploads = [];
+let inflight = 0;
+
+async function bitmap(src) {
+  const r = await fetch(src); const b = await r.blob();
+  return createImageBitmap(b);
+}
+function makeTex(bmp, p) {
+  const t = new THREE.Texture(bmp);
+  t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.repeat.set(p % 2 ? -1 : 1, -1); t.offset.set(p % 2 ? 1 : 0, 1);   // bitmaps are not flipped; backs are mirrored
+  t.needsUpdate = true; return t;
+}
+const have = pg => Math.max(pg.lvl, pg.queued);
+// every page keeps a tiny thumbnail; sharper copies stream in around the open spread
+function want(c) {
+  for (const pg of pages) {
+    const d = Math.abs(spreadOf(pg.p) - c);
+    pg.want = d <= 1 ? 3 : d <= 4 ? 2 : 1;
+    if (pg.lvl > 1 && d > 7) { pg.tex.dispose(); pg.tex = null; pg.lvl = 1; pg.queued = Math.min(pg.queued, 1); matOf(pg.p).map = pg.xs || placeholder; dirty = true; }
+  }
+  pump();
+}
+function pump() {
+  const q = pages.filter(pg => !pg.busy && pg.want > have(pg))
+    .sort((a, b) => (b.want > 1) - (a.want > 1) || Math.abs(spreadOf(a.p) - cur) - Math.abs(spreadOf(b.p) - cur));
+  while (inflight < 4 && q.length) {
+    const pg = q.shift(), d = Math.abs(spreadOf(pg.p) - cur);
+    let lvl = pg.want;
+    if (have(pg) === 0 && d > 1) lvl = 1;                  // thumbnail first for far pages
+    else if (lvl === 3 && have(pg) < 2 && d > 0) lvl = 2;  // neighbours: preview first
+    pg.busy = true; inflight++;
+    bitmap(url(LVN[lvl], pg.p)).then(bmp => { uploads.push({ pg, lvl, bmp }); pg.queued = Math.max(pg.queued, lvl); })
+      .catch(() => {}).finally(() => { pg.busy = false; inflight--; pump(); });
+  }
+}
+function upload(maxN, onlySmall) {
+  for (let n = 0, k = 0; n < maxN && k < uploads.length;) {
+    const u = uploads[k];
+    if (onlySmall && u.lvl > 1) { k++; continue; }
+    uploads.splice(k, 1);
+    const { pg, lvl, bmp } = u;
+    if (lvl <= pg.lvl || (lvl > 1 && pg.want < lvl && lvl > 2)) { bmp.close?.(); if (pg.queued === lvl) pg.queued = pg.lvl; continue; }
+    const t = makeTex(bmp, pg.p);
+    renderer.initTexture(t); n++;
+    if (lvl === 1) pg.xs = t; else if (pg.tex) pg.tex.dispose();
+    if (lvl > 1) pg.tex = t;
+    pg.lvl = lvl; matOf(pg.p).map = t; dirty = true;
+  }
+}
+
+// ---------------------------------------------------------------- sound: recorded paper (Kenney, CC0)
+const snd = { ctx: null, buf: {}, on: localStorage.getItem('os-snd') !== '0', last: 0 };
+const SOUNDS = ['bookFlip1', 'bookFlip2', 'bookFlip3', 'bookOpen', 'bookClose', 'bookPlace1', 'bookPlace2', 'bookPlace3'];
+function audio() {
+  if (!snd.ctx) {
+    try { snd.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    SOUNDS.forEach(n => fetch(`sound/${n}.mp3`).then(r => r.arrayBuffer())
+      .then(a => new Promise((ok, no) => snd.ctx.decodeAudioData(a, ok, no))).then(b => snd.buf[n] = b).catch(() => {}));
+  }
+  if (snd.ctx.state === 'suspended') snd.ctx.resume();
+  return snd.ctx;
+}
+addEventListener('pointerdown', audio, { once: true });
+addEventListener('keydown', audio, { once: true });
+function play(name, vol = 1, rate = 1, delay = 0) {
+  if (!snd.on || !snd.ctx || snd.ctx.state !== 'running') return;
+  const b = snd.buf[name]; if (!b) return;
+  const a = snd.ctx, s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+  s.buffer = b; s.playbackRate.value = rate;
+  f.type = 'lowpass'; f.frequency.value = 9000 - (1 - vol) * 5000;   // quieter = softer, like a page further away
+  g.gain.value = vol;
+  s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + delay);
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+function soundTurn(lf, dur, quiet) {
+  const now = performance.now();
+  if (quiet && now - snd.last < 80) return; snd.last = now;
+  const v = quiet ? .38 : 1;
+  if (lf.hard) play(lf.dir > 0 && lf.i === 0 ? 'bookOpen' : 'bookFlip2', .9 * v, rnd(.85, .95));
+  else play('bookFlip' + (1 + Math.floor(Math.random() * 3)), .8 * v, rnd(.88, 1.06));
+  if (!quiet) {
+    const land = lf.hard ? (lf.i === L - 1 && lf.dir > 0 ? 'bookClose' : 'bookPlace1') : 'bookPlace' + (2 + Math.floor(Math.random() * 2));
+    play(land, lf.hard ? .75 : .22, rnd(.95, 1.05), dur * .86);
+  }
+}
+const sBtn = $('snd');
+sBtn.setAttribute('aria-pressed', snd.on);
+sBtn.onclick = () => { snd.on = !snd.on; sBtn.setAttribute('aria-pressed', snd.on); localStorage.setItem('os-snd', snd.on ? '1' : '0'); if (snd.on) { audio(); play('bookPlace2', .4); } };
+
+// ---------------------------------------------------------------- state + turning
+let cur = 0;                 // leaves turned (0 = closed on the cover, 40 = closed on the back)
+let focus = 'R';             // phone portrait: which page of the spread is in view
+let dirty = true, started = false;
+const portrait = () => innerWidth / innerHeight < .8;
+
+function turn(lf, to, { dur, quiet = false, delay = 0, ease } = {}) {
+  lf.tw?.kill();
+  lf.dir = to > lf.t ? 1 : -1;
+  const span = Math.abs(to - lf.t);
+  const d = dur ?? (reduce ? .35 : (lf.hard ? 1.3 : 1.05) * (.35 + .65 * span));
+  lf.tw = gsap.to(lf, {
+    t: to, duration: d, delay, ease: ease || 'power2.inOut',
+    onStart: () => soundTurn(lf, d, quiet),
+    onComplete: () => { lf.tw = null; lf.bend = 1.25; },
+  });
+}
+function go(to, opts = {}) {
+  to = Math.max(0, Math.min(L, to));
+  if (to === cur) return;
+  const n = Math.abs(to - cur), riffle = n > 1;
+  const stag = riffle ? Math.min(.11, Math.max(.035, 1.1 / n)) : 0;
+  if (to > cur) for (let k = 0, i = cur; i < to; i++, k++) turn(leaves[i], 1, riffle ? { dur: reduce ? .3 : .8, delay: k * stag, quiet: k < n - 1 } : {});
+  else for (let k = 0, i = cur - 1; i >= to; i--, k++) turn(leaves[i], 0, riffle ? { dur: reduce ? .3 : .8, delay: k * stag, quiet: k < n - 1 } : {});
+  const fwd = to > cur;
+  cur = to;
+  focus = cur === 0 ? 'R' : cur === L ? 'L' : (opts.focus || (fwd ? 'L' : 'R'));
+  changed();
+}
+function next() {
+  if (portrait() && focus === 'L' && cur > 0 && cur < L) { focus = 'R'; changed(); return; }
+  go(cur + 1, { focus: 'L' });
+}
+function prev() {
+  if (portrait() && focus === 'R' && cur > 0 && cur < L) { focus = 'L'; changed(); return; }
+  go(cur - 1, { focus: 'R' });
+}
+
+// ---------------------------------------------------------------- camera framing
+const cs = { x: W / 2, w: W, tilt: .36, zoom: 1 };
+const par = { x: 0, y: 0, tx: 0, ty: 0 };
+function frameTarget() {
+  if (portrait()) {
+    const x = cur === 0 ? W / 2 : cur === L ? -W / 2 : (focus === 'L' ? -W / 2 : W / 2);
+    return { x, w: W * 1.02, tilt: .2 };
+  }
+  if (cur === 0) return { x: W / 2, w: W, tilt: .36 };
+  if (cur === L) return { x: -W / 2, w: W, tilt: .36 };
+  return { x: 0, w: 2 * W, tilt: .34 };
+}
+let introing = true;
+function frame(animate = true) {
+  if (introing) return;
+  const f = frameTarget();
+  gsap.to(cs, { ...f, duration: animate && !reduce ? 1.25 : 0, ease: 'power3.inOut', overwrite: 'auto' });
+}
+let uiTop = 80, uiBot = 120;
+function placeCamera() {
+  const vw = innerWidth, vh = innerHeight, eff = Math.max(120, vh - uiTop - uiBot);
+  const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const tilt = cs.tilt + par.y * .025;
+  const needW = cs.w * 1.07, needD = 1.1 * Math.cos(tilt) + .06;
+  const d = Math.max((needW / 2) / (tanH * vw / vh), (needD / 2) / (tanH * eff / vh)) / cs.zoom;
+  const yaw = par.x * .035;
+  const tx = cs.x, ty = .03, tz = 0;
+  camera.position.set(tx + Math.sin(yaw) * Math.sin(tilt) * d, ty + Math.cos(tilt) * d, tz + Math.cos(yaw) * Math.sin(tilt) * d);
+  camera.lookAt(tx, ty, tz);
+  camera.setViewOffset(vw, vh, 0, -(uiTop - uiBot) / 2, vw, vh);
+  scene.fog.near = d * 1.15; scene.fog.far = d * 2.9;
+}
+function resize() {
+  const h = document.querySelector('header').getBoundingClientRect(), f = document.querySelector('footer').getBoundingClientRect();
+  uiTop = h.bottom + 14; uiBot = innerHeight - f.top + 18;
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  frame(false); dirty = true;
+}
+addEventListener('resize', resize);
+
+// ---------------------------------------------------------------- render loop (renders only when something moves)
+const camKey = new THREE.Vector4();
+function tick() {
+  par.x += (par.tx - par.x) * .06; par.y += (par.ty - par.y) * .06;
+  let moving = false;
+  for (const lf of leaves) if (lf.t !== lf.lastT) { shapeLeaf(lf); lf.lastT = lf.t; moving = true; }
+  // visibility: top resting leaf on each side + any leaf in the air
+  let topR = -1, topL = -1;
+  for (const lf of leaves) { if (lf.t === 0 && topR < 0) topR = lf.i; if (lf.t === 1) topL = lf.i; }
+  for (const lf of leaves) { const v = (lf.t > 0 && lf.t < 1) || lf.i === topR || lf.i === topL; lf.front.visible = lf.back.visible = v; }
+  if (moving) {
+    setBlock(blockR, 1, topR >= 0 ? hR(topR) + RISE - .0008 : 0);
+    setBlock(blockL, -1, topL >= 0 ? hL(topL) + RISE - .0008 : 0);
+  }
+  const k = camKey.x !== cs.x || camKey.y !== cs.w || camKey.z !== cs.tilt + cs.zoom || camKey.w !== par.x + par.y * 7;
+  if (k) { camKey.set(cs.x, cs.w, cs.tilt + cs.zoom, par.x + par.y * 7); placeCamera(); }
+  const busy = leaves.some(l => l.tw);
+  upload(busy ? 2 : 3, busy);
+  if (moving || k || dirty) { renderer.render(scene, camera); dirty = false; }
+}
+
+// ---------------------------------------------------------------- pointer: drag a page, tap to turn, hover lifts a corner
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), ndc = new THREE.Vector2();
+function toBook(e) {
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  plane.constant = -(hR(Math.min(cur, L - 1)) + RISE);
+  return ray.ray.intersectPlane(plane, hit) ? hit : null;
+}
+let drag = null, down = null, peek = null;
+canvas.addEventListener('pointerdown', e => {
+  if (!started) return;
+  canvas.setPointerCapture(e.pointerId);
+  const p = toBook(e);
+  down = { x: e.clientX, y: e.clientY, time: performance.now(), bx: p ? p.x : 0, bz: p ? p.z : 9 };
+});
+canvas.addEventListener('pointermove', e => {
+  const p = toBook(e);
+  if (e.pointerType === 'mouse' && !down) {          // parallax + corner peek
+    par.tx = e.clientX / innerWidth * 2 - 1; par.ty = e.clientY / innerHeight * 2 - 1;
+    hover(p);
+  }
+  if (!down) return;
+  if (!drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7 && Math.abs(down.bz) < .75) {
+    const side = down.bx >= 0 ? 1 : -1;
+    const i = side > 0 ? cur : cur - 1;
+    if (peek && peek.lf.i === i) unpeek(true);
+    if (i >= 0 && i < L && !leaves[i].tw) {
+      const lf = leaves[i]; lf.dir = side; lf.bend = 1.7;
+      drag = { lf, side, samples: [] };
+      soundTurn(lf, 0, true);
+      canvas.className = 'grabbing';
+    }
+  }
+  if (drag && p) {
+    const t = Math.acos(Math.max(-1, Math.min(1, p.x / W))) / Math.PI;
+    drag.lf.t = Math.max(0, Math.min(1, t));
+    drag.samples.push({ t: drag.lf.t, ms: performance.now() }); if (drag.samples.length > 6) drag.samples.shift();
+  }
+});
+function release(e) {
+  if (!down) return;
+  const tap = !drag && performance.now() - down.time < 450 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8;
+  if (drag) {
+    const { lf, side, samples } = drag, a = samples[0], b = samples[samples.length - 1];
+    const v = a && b && b.ms > a.ms ? (b.t - a.t) / ((b.ms - a.ms) / 1000) : 0;
+    let done = side > 0 ? (lf.t > .5 && v > -.6) || v > 1.1 : (lf.t < .5 && v < .6) || v < -1.1;
+    lf.bend = 1.25;
+    if (side > 0) {
+      if (done) { cur = lf.i + 1; focus = 'L'; turn(lf, 1, { quiet: true, ease: 'power2.out' }); play('bookPlace' + (2 + (Math.random() * 2 | 0)), .22, 1, .45); }
+      else turn(lf, 0, { quiet: true, ease: 'power2.out' });
+    } else {
+      if (done) { cur = lf.i; focus = cur === 0 ? 'R' : 'R'; turn(lf, 0, { quiet: true, ease: 'power2.out' }); play('bookPlace' + (2 + (Math.random() * 2 | 0)), .22, 1, .45); }
+      else turn(lf, 1, { quiet: true, ease: 'power2.out' });
+    }
+    if (done) changed();
+    canvas.className = '';
+  } else if (tap && Math.abs(down.bz) < 1.2) {
+    if (portrait()) (e.clientX > innerWidth / 2 ? next : prev)();
+    else (down.bx >= 0 ? next : prev)();
+  }
+  drag = null; down = null;
+}
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { par.tx = par.ty = 0; unpeek(); } });
+
+function hover(p) {
+  if (!started || drag) return;
+  const onBook = p && Math.abs(p.z) < .5 && Math.abs(p.x) < W;
+  canvas.className = onBook ? 'point' : '';
+  let want = null;
+  if (onBook && p.x > W * .8 && cur < L) want = leaves[cur];
+  if (onBook && p.x < -W * .8 && cur > 0 && !portrait()) want = leaves[cur - 1];
+  if (want && want.tw && want !== peek?.lf) want = null;
+  if (want === (peek && peek.lf)) return;
+  unpeek();
+  if (want) {
+    const to = want.t < .5 ? .05 : .95;
+    peek = { lf: want, home: want.t < .5 ? 0 : 1 };
+    want.dir = to > want.t ? 1 : -1; want.bend = 2.2;
+    want.tw = gsap.to(want, { t: to, duration: .5, ease: 'power3.out', onComplete: () => { want.tw = null; } });
+    canvas.className = 'grab';
+  }
+}
+function unpeek(now) {
+  if (!peek) return;
+  const { lf, home } = peek; peek = null;
+  if (Math.abs(lf.t - home) > .2) return;            // it became a real turn
+  lf.tw?.kill();
+  if (now) { lf.tw = null; return; }
+  lf.tw = gsap.to(lf, { t: home, duration: .45, ease: 'power3.out', onComplete: () => { lf.tw = null; lf.bend = 1.25; } });
+}
+
+// ---------------------------------------------------------------- UI
+const range = $('range'), chapEl = $('chap'), sheetEl = $('sheet'), prevB = $('prev'), nextB = $('next'), menu = $('menu'), mbtn = $('mbtn');
+// chapter ticks on the scale bar
+$('ticks').innerHTML = Array.from({ length: L + 1 }, (_, s) =>
+  `<s class="${CHAPTERS.some(c => c.s === s) ? '' : 'm'}" style="left:${s / L * 100}%"></s>`).join('');
+menu.innerHTML = CHAPTERS.map((c, k) => `${k === 4 || k === 12 ? '<hr>' : ''}<button data-s="${c.s}"><span class="n">${c.n}</span><span class="t">${c.t}</span><span class="p">${c.s === 0 ? 'COVER' : c.s === L ? 'BACK' : String(c.s * 2 - 1).padStart(2, '0')}</span></button>`).join('');
+
+function changed() {
+  const ch = chapterOf(cur);
+  chapEl.innerHTML = `<i>${ch.n === '—' ? '··' : ch.n}</i>${ch.t}`;
+  let sh;
+  if (cur === 0) sh = 'COVER';
+  else if (cur === L) sh = 'BACK COVER';
+  else if (portrait()) sh = `SHEET <b>${pad(focus === 'L' ? cur * 2 - 1 : cur * 2)}</b> / 78`;
+  else sh = `SHEETS <b>${pad(cur * 2 - 1)}–${pad(cur * 2)}</b> / 78`;
+  sheetEl.innerHTML = sh;
+  range.value = cur; range.style.setProperty('--p', cur / L * 100 + '%');
+  prevB.disabled = cur === 0 && focus !== 'L';
+  nextB.disabled = cur === L;
+  menu.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.s === ch.s));
+  want(cur); frame(true); hideHint();
+}
+prevB.onclick = prev; nextB.onclick = next;
+range.oninput = () => range.style.setProperty('--p', range.value / L * 100 + '%');
+range.onchange = () => go(+range.value);
+function toggleMenu(open = !menu.classList.contains('open')) {
+  menu.classList.toggle('open', open); mbtn.setAttribute('aria-expanded', open);
+  if (open) gsap.fromTo(menu.querySelectorAll('button'), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .35, stagger: .025, ease: 'power3.out' });
+}
+mbtn.onclick = e => { e.stopPropagation(); toggleMenu(); };
+menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; toggleMenu(false); go(+b.dataset.s, { focus: 'L' }); };
+addEventListener('pointerdown', e => { if (menu.classList.contains('open') && !menu.contains(e.target) && e.target !== mbtn) toggleMenu(false); });
+
+addEventListener('keydown', e => {
+  if (zoom.classList.contains('open')) { if (e.key === 'Escape') closeZoom(); return; }
+  if (e.key === 'Escape') return toggleMenu(false);
+  if (e.target === range) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(L);
+});
+
+const fsB = $('fs');
+if (!document.fullscreenEnabled) fsB.style.display = 'none';
+fsB.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+
+const zoom = $('zoom'), zimgs = $('zimgs');
+function openPages() {
+  if (cur === 0) return [0];
+  if (cur === L) return [NP - 1];
+  if (portrait()) return [focus === 'L' ? cur * 2 - 1 : cur * 2];
+  return [cur * 2 - 1, cur * 2];
+}
+$('zm').onclick = () => {
+  zimgs.innerHTML = openPages().map(p => `<img src="${url('hi', p)}" alt="Page ${p}">`).join('');
+  zoom.classList.add('open');
+  gsap.fromTo(zimgs, { opacity: 0, scale: .97 }, { opacity: 1, scale: 1, duration: .4, ease: 'power3.out' });
+  requestAnimationFrame(() => { zoom.scrollLeft = (zimgs.scrollWidth - innerWidth) / 2; });
+};
+function closeZoom() { gsap.to(zimgs, { opacity: 0, duration: .18, onComplete: () => zoom.classList.remove('open') }); }
+$('zx').onclick = closeZoom;
+
+const hint = $('hint'); let hinted = false;
+function hideHint() { if (!hinted && started) { hinted = true; gsap.to(hint, { opacity: 0, duration: .4 }); } }
+
+function noGL() {
+  document.body.classList.add('nogl');
+  $('loader').remove();
+  $('nogl').innerHTML = Array.from({ length: NP }, (_, p) => `<img loading="lazy" src="${url('md', p)}" alt="Page ${p}">`).join('');
+}
+
+// ---------------------------------------------------------------- intro
+resize();
+for (const lf of leaves) shapeLeaf(lf);
+gsap.ticker.add(tick);
+const lt = $('lt');
+lt.innerHTML = lt.textContent.split('').map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+gsap.from('#lt span', { opacity: 0, y: 14, filter: 'blur(6px)', stagger: .045, duration: .9, ease: 'power3.out' });
+// first textures: cover in full quality, the first spreads in preview quality
+const firstSet = [0, 1, 2, 3, 4];
+let got = 0;
+const firstLoads = firstSet.map(p => bitmap(url(p === 0 ? HI : 'lo', p)).then(bmp => {
+  const lvl = p === 0 ? 3 : 2; uploads.push({ pg: pages[p], lvl, bmp }); pages[p].queued = lvl;
+  gsap.to('#lb', { scaleX: ++got / firstSet.length, duration: .4, ease: 'power2.out' });
+}).catch(() => {}));
+Promise.all([...firstLoads, new Promise(r => setTimeout(r, reduce ? 150 : 900))]).then(() => {
+  upload(99);
+  const f = frameTarget();
+  Object.assign(cs, f, { tilt: f.tilt + .5, zoom: .62 });
+  placeCamera(); renderer.render(scene, camera);
+  const tl = gsap.timeline({ onComplete: () => {
+    introing = false; frame(true);
+    // open the cover once by itself unless the visitor already started
+    if (!reduce) gsap.delayedCall(1.1, () => { if (cur === 0 && !drag && !hinted) go(1); });
+  } });
+  tl.to('#loader', { opacity: 0, duration: .8, ease: 'power2.inOut', onComplete: () => $('loader').remove() })
+    .to(cs, { tilt: f.tilt, zoom: 1, duration: reduce ? .01 : 1.9, ease: 'expo.out' }, '-=.5')
+    .from('header > *, footer > *', { opacity: 0, y: i => i < 2 ? -12 : 12, duration: .8, stagger: .08, ease: 'power3.out' }, '-=1.6')
+    .to(hint, { opacity: 1, duration: .6 }, '-=.6');
+  changed(); hinted = false;
+  started = true;
+});
 </script>
 </body>
 </html>

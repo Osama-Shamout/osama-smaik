@@ -1,5 +1,7 @@
-# Osama Smaik — Architecture Portfolio (flipbook)
+# Osama Smaik — Architecture Portfolio (3D book)
 
-Static flipbook: StPageFlip (page curl) + GSAP. Pages rendered from the PDF to WebP (`pages/hi` 1600px, `pages/lo` 560px).
+Real 3D book in WebGL (three.js): bending paper leaves, lamp shadows, page-block thickness, drafting-mat desk. GSAP for motion.
+Pages: PDF rendered to WebP in 4 sizes (`pages/xs` 256, `lo` 560, `md` 1100, `hi` 1600), streamed around the open spread.
+Sound: recorded page turns from Kenney RPG Audio (CC0), see `sound/`.
 
-Rebuild: `pdftoppm -r 190 -png portfolio.pdf src-render/p`, then `tools/make_thankyou.py`, then split spreads into halves.
+Rebuild pages: `pdftoppm -r 190 -png portfolio.pdf src-render/p`, `tools/make_thankyou.py`, then split spreads into halves.
