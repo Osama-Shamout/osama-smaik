@@ -67,7 +67,7 @@
   #shift{position:relative;will-change:transform}
   #book{width:100%;height:100%}
   .case,.edge,.floor{position:absolute;pointer-events:none;opacity:0}
-  .floor{filter:blur(8px)}
+  .floor{filter:blur(8px);translate:calc(var(--sx,0) * 1px) calc(var(--sy,0) * 1px)}
   /* each half is one side of a single ellipse centred on the spine */
   #floorL{background:radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.75),transparent)}
   #floorR{background:radial-gradient(farthest-side at 0% 50%,rgba(0,0,0,.75),transparent)}
@@ -107,6 +107,27 @@
   .page.hard.back::after{background:
       linear-gradient(270deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.05) 2.2%,rgba(255,255,255,.2) 2.8%,transparent 3.6%),
       linear-gradient(118deg,rgba(255,255,255,.16),transparent 40%)}
+
+  /* the desk lamp: a warm pool of light that drifts after the pointer (desktop only) */
+  #lamp{position:fixed;z-index:2;left:0;top:0;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(255,226,186,.085),rgba(255,226,186,.035) 45%,transparent);will-change:transform;opacity:0}
+  /* a turning sheet darkens the page it is passing over */
+  #cast{position:absolute;pointer-events:none;display:none}
+
+  /* thank-you page: the printed contact lines become links, plus three plain actions */
+  .page.contact{container-type:size}
+  .page .act{position:absolute;right:5.2%;bottom:7.4%;display:flex;gap:1.2cqw;z-index:2}
+  .page .act a{font:400 1.45cqw/1 Poppins,sans-serif;letter-spacing:.14em;color:#1d1c1a;text-decoration:none;
+    padding:1.15cqw 1.9cqw;border:1px solid rgba(29,28,26,.55);border-radius:99px;background:rgba(246,243,236,.6);
+    transition:background-color .2s,color .2s,border-color .2s,scale .12s;white-space:nowrap}
+  .page .act a.solid{background:#1d1c1a;color:#f3efe6;border-color:#1d1c1a}
+  .page .act a:hover{background:#1d1c1a;color:#f3efe6;border-color:#1d1c1a}
+  .page .act a.solid:hover{background:#3a3631}
+  .page .act a:active{scale:.96}
+  .page .act a:focus-visible,.page .hot:focus-visible{outline:2px solid #8a6f4e;outline-offset:2px}
+  .page .hot{position:absolute;left:2%;height:3.6%;z-index:2;border-radius:4px}
+  .page .hot:hover{background:rgba(29,28,26,.06)}
+  .portrait .page .act a{font-size:1.9cqw;padding:1.5cqw 2.3cqw}
 
   /* ---------- UI ---------- */
   .ui{position:fixed;z-index:10;pointer-events:none}
@@ -201,7 +222,20 @@
     .ic.big{width:44px;height:44px}
     .chap{font-size:11px;letter-spacing:.1em}
     .tb-row{flex-direction:column;align-items:center;gap:2px}
+    .tb-row > *{max-width:100%}
     #pad{border-radius:8px}
+  }
+  /* phone held sideways: little height, so the book takes it all; arrows move to the sides */
+  @media (max-height:500px) and (orientation:landscape){
+    header.ui{padding-top:max(8px,env(safe-area-inset-top))}
+    .brand span{display:none} .brand b{font-size:11px}
+    .pill span{display:none} .pill{padding:0 12px}
+    .ic{width:38px;height:38px}
+    #stage{top:48px;bottom:10px}
+    footer.ui{top:50%;bottom:auto;translate:0 -50%;padding:0 max(10px,env(safe-area-inset-left)) 0 max(10px,env(safe-area-inset-right));align-items:center}
+    footer.ui .tb{visibility:hidden}
+    .ic.big{width:42px;height:42px}
+    #tRoll,#tSquare{display:none}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -232,6 +266,7 @@
   </div>
 </header>
 
+<div id="lamp" aria-hidden="true"></div>
 <main id="stage">
   <div id="pad"><svg class="ang" id="ang" aria-hidden="true"></svg><div class="nums" id="nums"></div>
     <div class="tool" id="tScale" aria-hidden="true"></div>
@@ -354,7 +389,7 @@
   }
   function fit() {
     const narrow = stage.clientWidth * .94 < 600;
-    const sw = Math.min(stage.clientWidth * (narrow ? .94 : .86), 2 * 1100);
+    const sw = Math.min(stage.clientWidth * (narrow ? .9 : .86), 2 * 1100);
     const sh = stage.clientHeight * (narrow ? .96 : .88);
     const ratio = narrow ? 842 / 595 : 2 * 842 / 595;
     const w = Math.floor(Math.min(sw, sh * ratio)), h = Math.floor(w / ratio);
@@ -381,6 +416,20 @@
     img.decoding = 'async'; img.draggable = false;
     const grain = document.createElement('i'); grain.className = 'grain';
     d.append(img, grain); book.appendChild(d); imgs.push(img);
+    if (i === N - 1) {
+      d.classList.add('contact');
+      d.insertAdjacentHTML('beforeend', `
+        <a class="hot" style="top:84.4%;width:17%" href="mailto:osamasmaik@gmail.com" aria-label="Email osamasmaik@gmail.com"></a>
+        <a class="hot" style="top:87.8%;width:13%" href="https://wa.me/962780910861" target="_blank" rel="noopener" aria-label="WhatsApp +962 78 091 0861"></a>
+        <div class="act">
+          <a href="https://wa.me/962780910861" target="_blank" rel="noopener">WHATSAPP</a>
+          <a href="mailto:osamasmaik@gmail.com">EMAIL</a>
+          <a class="solid" href="Osama-Smaik-Portfolio.pdf" download>DOWNLOAD PDF</a>
+        </div>`);
+      // a press on a link must not start a page turn
+      d.querySelectorAll('a').forEach(a => ['mousedown', 'touchstart', 'pointerdown'].forEach(ev =>
+        a.addEventListener(ev, e => e.stopPropagation(), { passive: true })));
+    }
   }
   const state = new Array(N).fill(0);
   function load(i, wantHi) {
@@ -430,10 +479,34 @@
     play(name, cover ? 1 : .9, (cover ? .94 : 1) * rate * (.98 + Math.random() * .04));
   }
 
+  // ---------- desk lamp: light drifts after the pointer; the book's contact shadow leans away ----------
+  {
+    const lamp = $('lamp');
+    const at = (x, y) => [x, y];
+    let home = at(innerWidth * .36, innerHeight * .28);
+    gsap.set(lamp, { x: home[0], y: home[1] });
+    gsap.to(lamp, { opacity: 1, duration: 1.6, delay: 1.2, ease: 'power2.out' });
+    if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const lx = gsap.quickTo(lamp, 'x', { duration: 1.4, ease: 'power3.out' });
+      const ly = gsap.quickTo(lamp, 'y', { duration: 1.4, ease: 'power3.out' });
+      const sx = gsap.quickTo(shift, '--sx', { duration: 1.4, ease: 'power3.out' });
+      const sy = gsap.quickTo(shift, '--sy', { duration: 1.4, ease: 'power3.out' });
+      addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        lx(e.clientX); ly(e.clientY);
+        const r = shift.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        sx(Math.max(-1, Math.min(1, (cx - e.clientX) / innerWidth)) * 14);
+        sy(Math.max(-1, Math.min(1, (cy - e.clientY) / innerHeight)) * 8);
+      }, { passive: true });
+      document.addEventListener('pointerleave', () => { lx(home[0]); ly(home[1]); sx(0); sy(0); });
+    }
+    addEventListener('resize', () => { home = at(innerWidth * .36, innerHeight * .28); });
+  }
+
   // ---------- book ----------
   const pf = new St.PageFlip(book, {
     width: 842, height: 595, size: 'stretch',
-    minWidth: 300, maxWidth: 1100, minHeight: 150, maxHeight: 780,
+    minWidth: 240, maxWidth: 1100, minHeight: 100, maxHeight: 780,
     showCover: true, usePortrait: true, autoSize: true,
     drawShadow: true, maxShadowOpacity: .62,
     flippingTime: reduce ? 400 : 1350,              // slow, like turning a magazine page
@@ -446,10 +519,26 @@
   // over. Cut the lifted part out of it each frame, as a real sheet would leave the board.
   {
     const R = pf.getRender(), draw = R.drawFrame.bind(R);
+    const cast = document.createElement('div'); cast.id = 'cast';
+    let castOn = false;
+    const noCast = () => { if (castOn) { cast.style.display = 'none'; castOn = false; } };
     R.drawFrame = function () {
       draw();
       const calc = pf.flipController && pf.flipController.calc;
-      if (!calc || this.orientation === 'portrait' || !this.flippingPage) return;
+      if (!calc || this.orientation === 'portrait' || !this.flippingPage) return noCast();
+      // the lifted sheet shades the page it passes over: strongest while it stands upright
+      {
+        const fwd = this.direction === 0, under = fwd ? this.leftPage : this.rightPage;
+        if (under) {
+          if (cast.parentNode !== under.getElement().parentNode) under.getElement().parentNode.appendChild(cast);
+          const rc = this.getRect(), q = Math.min(1, Math.max(0, calc.getFlippingProgress() / 100));
+          const a = (.34 * Math.sin(Math.PI * q)).toFixed(3);
+          cast.style.cssText = `display:block;position:absolute;pointer-events:none;z-index:${this.getSettings().startZIndex + 2};
+            left:${rc.left + (fwd ? 0 : rc.pageWidth)}px;top:${rc.top}px;width:${rc.pageWidth}px;height:${rc.height}px;
+            background:linear-gradient(${fwd ? 'to left' : 'to right'},rgba(24,16,10,${a}),rgba(24,16,10,${(a * .45).toFixed(3)}) 30%,transparent 85%)`;
+          castOn = true;
+        } else noCast();
+      }
       const back = this.direction === 1;
       const sheet = back ? (cur > 0 && cur <= 2 ? this.leftPage : null) : (cur >= N - 3 && cur < N - 1 ? this.rightPage : null);
       if (!sheet) return;
@@ -705,7 +794,7 @@
       .to('#loader', { opacity: 0, duration: .7, ease: 'power2.inOut', onComplete: () => $('loader').remove() })
       .from('#pad', { opacity: 0, scale: .97, duration: 1.1, ease: 'power3.out' }, '-=.3')
       .from('#shift', { y: -40, scale: 1.04, opacity: 0, duration: 1.2, ease: 'power3.out' }, '-=.85')
-      .from('header > *, footer > *', { opacity: 0, y: i => i < 3 ? -12 : 12, duration: .8, stagger: .06, ease: 'power3.out' }, '-=.8')
+      .fromTo('header > *, footer > *', { opacity: 0, y: i => i < 2 ? -12 : 12 }, { opacity: 1, y: 0, duration: .8, stagger: .06, ease: 'power3.out', clearProps: 'opacity,transform,translate,rotate,scale' }, '-=.8')
       .to(hint, { opacity: 1, duration: .6 }, '-=.3');
   });
 })();
