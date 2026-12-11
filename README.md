@@ -2,7 +2,7 @@
 
 Page-curl book (StPageFlip, patched for easier drags on phones): paper bends with the mouse or finger, slow magazine-style turns, hard covers, page-block edges. GSAP for motion.
 
-Textures: walnut desk, black leather pad, linen boards, paper grain, from ambientCG (CC0), see `tex/`.
+Architect desk: smooth concrete table and linen boards (ambientCG, CC0), a drafting cutting mat with cm grid and rulers, and SVG drafting tools (scale ruler, set square, mechanical pencil, tracing roll), see `tex/`.
 Pages: PDF rendered to WebP in 4 sizes (`pages/xs` 256, `lo` 560, `md` 1100, `hi` 1600), streamed around the open spread.
 Sound: recorded page turns from Mixkit (Mixkit Sound Effects Free License), see `sound/CREDITS.txt`. Played at 50% volume.
 

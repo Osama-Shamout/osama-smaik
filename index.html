@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Osama Smaik — Architecture Portfolio</title>
 <meta name="description" content="Architecture portfolio of Osama Smaik, architectural designer in Amman, Jordan. Leaf through the book: BIM design, interiors, villas and commercial projects.">
-<meta name="theme-color" content="#120d0a">
+<meta name="theme-color" content="#101211">
 <meta property="og:title" content="Osama Smaik — Architecture Portfolio">
 <meta property="og:description" content="Leaf through the architecture portfolio of Osama Smaik, Amman, Jordan.">
 <meta property="og:image" content="https://osama-shamout.github.io/osama-smaik/og.jpg">
@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="tex/wood.webp">
+<link rel="preload" as="image" href="tex/concrete.webp">
 <style>
   :root{
     --ink:#f1ebe0; --muted:rgba(241,235,224,.58); --faint:rgba(241,235,224,.16);
-    --gold:#c9a46a; --bg:#120d0a;
+    --gold:#e0644a; --bg:#101211;
     --ease:cubic-bezier(.22,1,.36,1);
     --mono:"IBM Plex Mono",ui-monospace,monospace;
   }
@@ -28,24 +28,36 @@
     font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 
   /* ---------- the desk: walnut, lit by a warm lamp from the top-left ---------- */
-  #desk{position:fixed;inset:0;z-index:0;background:url(tex/wood.webp) center/720px auto repeat,#2a1a10}
+  #desk{position:fixed;inset:0;z-index:0;background:url(tex/concrete.webp) center/900px auto repeat,#2b2d2c}
   #desk::after{content:"";position:absolute;inset:0;
     background:
-      radial-gradient(ellipse 75% 70% at 32% 30%, rgba(255,214,160,.2), transparent 65%),
-      radial-gradient(ellipse 120% 100% at 50% 45%, transparent 45%, rgba(8,5,3,.82) 100%),
-      linear-gradient(rgba(10,6,4,.25),rgba(10,6,4,.25))}
+      radial-gradient(ellipse 75% 70% at 32% 28%, rgba(255,236,205,.16), transparent 65%),
+      radial-gradient(ellipse 120% 100% at 50% 45%, transparent 45%, rgba(6,7,7,.8) 100%),
+      linear-gradient(rgba(8,9,9,.2),rgba(8,9,9,.2))}
 
   #stage{position:fixed;left:0;right:0;top:clamp(66px,10vh,96px);bottom:clamp(96px,13vh,122px);z-index:1;
     display:flex;align-items:center;justify-content:center}
-  /* black leather desk pad with a stitched edge */
-  #pad{position:absolute;border-radius:14px;pointer-events:none;
-    background:url(tex/leather.webp) center/520px auto repeat,#111;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 -2px 6px rgba(0,0,0,.6),
-      0 30px 60px -10px rgba(0,0,0,.7),0 8px 18px rgba(0,0,0,.5)}
-  #pad::before{content:"";position:absolute;inset:11px;border-radius:8px;
-    border:1.5px dashed rgba(201,164,106,.26);box-shadow:0 1px 0 rgba(0,0,0,.6)}
-  #pad::after{content:"";position:absolute;inset:0;border-radius:inherit;
-    background:radial-gradient(ellipse 70% 80% at 35% 30%,rgba(255,220,170,.1),transparent 70%)}
+  /* self-healing drafting mat: centimetre grid, 5 cm major lines, edge rulers */
+  #pad{position:absolute;border-radius:10px;pointer-events:none;--c:20px;
+    background:
+      linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px) calc(var(--ox) - .5px) 0/calc(var(--c)*5) 100%,
+      linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px) 0 calc(var(--oy) - .5px)/100% calc(var(--c)*5),
+      linear-gradient(90deg,rgba(255,255,255,.065) 0 1px,transparent 1px) calc(var(--ox) - .5px) 0/var(--c) 100%,
+      linear-gradient(0deg,rgba(255,255,255,.065) 0 1px,transparent 1px) 0 calc(var(--oy) - .5px)/100% var(--c),
+      radial-gradient(ellipse 80% 90% at 34% 26%,rgba(255,240,215,.1),transparent 70%),
+      #24332c;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 4px rgba(0,0,0,.4),
+      0 26px 50px -12px rgba(0,0,0,.65),0 6px 14px rgba(0,0,0,.45)}
+  #pad::before{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:url(tex/paper.webp) center/300px auto repeat;mix-blend-mode:soft-light;opacity:.5}
+  #pad::after{content:"";position:absolute;inset:calc(var(--c)*.9);border:1px solid rgba(255,255,255,.22);border-radius:2px}
+  #pad .nums{position:absolute;inset:0;font-family:var(--mono);font-size:max(7px,calc(var(--c)*.36));color:rgba(255,255,255,.45);letter-spacing:0}
+  #pad .nums span{position:absolute;transform:translate(-50%,-50%)}
+  #pad .ang{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+  /* drafting tools lying on the desk (decoration) */
+  .tool{position:absolute;pointer-events:none;filter:drop-shadow(0 calc(var(--c)*.4) calc(var(--c)*.3) rgba(0,0,0,.5))}
+  .tool svg{display:block;width:100%;height:100%;overflow:visible}
 
   #shift{position:relative;will-change:transform}
   #book{width:100%;height:100%}
@@ -144,7 +156,7 @@
   #menu button{width:100%;display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;gap:8px;text-align:left;
     padding:11px 10px;border-radius:8px;transition:background-color .15s}
   #menu button:hover,#menu button:focus-visible{background:rgba(255,255,255,.07);outline:none}
-  #menu button.on{background:rgba(201,164,106,.14)}
+  #menu button.on{background:rgba(224,100,74,.14)}
   #menu .n{font-family:var(--mono);font-size:11px;color:var(--gold)}
   #menu .t{font-size:13px;letter-spacing:.02em;text-wrap:balance}
   #menu .p{font-family:var(--mono);font-size:10px;color:var(--muted)}
@@ -171,7 +183,7 @@
     .ic.big{width:44px;height:44px}
     .chap{font-size:11px;letter-spacing:.1em}
     .tb-row{flex-direction:column;align-items:center;gap:2px}
-    #pad{border-radius:10px} #pad::before{inset:7px}
+    #pad{border-radius:8px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -203,7 +215,12 @@
 </header>
 
 <main id="stage">
-  <div id="pad"></div>
+  <div id="pad"><svg class="ang" id="ang" aria-hidden="true"></svg><div class="nums" id="nums"></div>
+    <div class="tool" id="tScale" aria-hidden="true"></div>
+    <div class="tool" id="tSquare" aria-hidden="true"></div>
+    <div class="tool" id="tPencil" aria-hidden="true"></div>
+    <div class="tool" id="tRoll" aria-hidden="true"></div>
+  </div>
   <div id="shift">
     <div class="floor" id="floor"></div>
     <div class="case" id="case"></div>
@@ -263,6 +280,93 @@
   // ---------- frame: exactly the book's ratio (the library draws hard pages from the frame's top) ----------
   const stage = $('stage'), shift = $('shift'), padEl = $('pad');
   let HI = 'md';
+  // ---------- architect's desk: mat grid, ruler numbers, tools ----------
+  function drawMat(W, H, narrow) {
+    const c = Math.max(12, Math.round(H / 22));            // one "centimetre"
+    const ox = Math.round(c * .9), oy = Math.round(c * .9);
+    padEl.style.setProperty('--c', c + 'px');
+    padEl.style.setProperty('--ox', ox + 'px'); padEl.style.setProperty('--oy', oy + 'px');
+    let n = '';
+    for (let k = 0, x = ox; x < W - c * .5; k += 5, x += 5 * c) n += `<span style="left:${x}px;top:${oy * .48}px">${k}</span>`;
+    for (let k = 5, y = oy + 5 * c; y < H - c * .5; k += 5, y += 5 * c) n += `<span style="left:${ox * .45}px;top:${y}px">${k}</span>`;
+    $('nums').innerHTML = n;
+    // 45° and 60° guide lines from the bottom-left corner, like a printed mat
+    const L = Math.min(W, H) * .5, a = 'stroke="rgba(255,255,255,.14)" stroke-width="1" fill="none"';
+    $('ang').innerHTML = `<path d="M${ox} ${H - oy} l${L} ${-L}" ${a}/><path d="M${ox} ${H - oy} l${L * .58} ${-L}" ${a}/>
+      <path d="M${ox + L * .35} ${H - oy} A${L * .35} ${L * .35} 0 0 0 ${ox + L * .35 * .707} ${H - oy - L * .35 * .707}" ${a}/>
+      <text x="${ox + L * .37}" y="${H - oy - L * .1}" fill="rgba(255,255,255,.35)" font-family="IBM Plex Mono" font-size="${Math.max(7, c * .34)}">45°</text>`;
+    placeTools(W, H, c, narrow);
+  }
+  function svgScale(len) {      // triangular architect's scale ruler, 1:100 / 1:50 faces
+    let t = '';
+    for (let i = 0; i <= 100; i++) {
+      const x = 14 + i * (len - 28) / 100, hh = i % 10 ? (i % 5 ? 5 : 8) : 12;
+      t += `<path d="M${x.toFixed(1)} 4v${hh}" stroke="#2b2f2e" stroke-width="${i % 10 ? .6 : 1}"/>`;
+      if (!(i % 10)) t += `<text x="${x.toFixed(1)}" y="24" font-size="7" text-anchor="middle" fill="#2b2f2e" font-family="IBM Plex Mono">${i / 10}</text>`;
+    }
+    for (let i = 0; i <= 50; i++) {
+      const x = 14 + i * (len - 28) / 50, hh = i % 5 ? 4 : 7;
+      t += `<path d="M${x.toFixed(1)} 46v${-hh}" stroke="#3a3f3d" stroke-width=".6"/>`;
+    }
+    return `<svg viewBox="0 0 ${len} 50" preserveAspectRatio="none"><defs>
+      <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f2ee"/><stop offset=".55" stop-color="#d9dbd5"/><stop offset=".56" stop-color="#b9bcb6"/><stop offset="1" stop-color="#9da19b"/></linearGradient></defs>
+      <rect x="0" y="0" width="${len}" height="50" rx="2" fill="url(#sg)"/>
+      <rect x="0" y="0" width="${len}" height="1.2" fill="#fff" opacity=".8"/>${t}
+      <text x="${len - 18}" y="24" font-size="8" text-anchor="end" fill="#c0392b" font-family="IBM Plex Mono" font-weight="500">1:100</text>
+      <text x="${len - 18}" y="37" font-size="7" text-anchor="end" fill="#3a3f3d" font-family="IBM Plex Mono">1:50  m</text></svg>`;
+  }
+  const svgPencil = () => `<svg viewBox="0 0 400 20"><defs>
+      <linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5e60"/><stop offset=".35" stop-color="#2a2d2f"/><stop offset="1" stop-color="#121314"/></linearGradient>
+      <linearGradient id="pm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f2"/><stop offset=".45" stop-color="#a9adaf"/><stop offset="1" stop-color="#5b5f61"/></linearGradient>
+      <pattern id="kn" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h3" stroke="#000" stroke-opacity=".55" stroke-width="1"/></pattern></defs>
+      <rect x="0" y="4" width="22" height="12" rx="3" fill="url(#pm)"/>
+      <rect x="6" y="1.5" width="70" height="3" rx="1.5" fill="url(#pm)"/>
+      <rect x="20" y="3" width="250" height="14" rx="2" fill="url(#pb)"/>
+      <rect x="226" y="3" width="6" height="14" fill="#c0392b"/>
+      <rect x="270" y="3.6" width="78" height="12.8" fill="url(#pm)"/><rect x="270" y="3.6" width="78" height="12.8" fill="url(#kn)"/>
+      <path d="M348 3.6 L384 8.6 L384 11.4 L348 16.4Z" fill="url(#pm)"/>
+      <rect x="384" y="9.2" width="14" height="1.6" fill="#6d7173"/><rect x="396" y="9.4" width="4" height="1.2" fill="#2a2a2a"/></svg>`;
+  function svgSquare(sz) {      // 45° acrylic set square with a cut-out and mm scale
+    let t = '';
+    for (let i = 0; i <= 150; i++) {
+      const x = 10 + i * (sz - 40) / 150, hh = i % 10 ? (i % 5 ? 3 : 5) : 8;
+      t += `<path d="M${x.toFixed(1)} 2v${hh}" stroke="rgba(255,255,255,.55)" stroke-width=".6"/>`;
+      if (!(i % 20) && i) t += `<text x="${x.toFixed(1)}" y="17" font-size="6.5" text-anchor="middle" fill="rgba(255,255,255,.6)" font-family="IBM Plex Mono">${i / 10}</text>`;
+    }
+    const k = sz * .3, e = sz - k * 2.1;
+    return `<svg viewBox="0 0 ${sz} ${sz}"><path fill-rule="evenodd" d="M0 0H${sz}L0 ${sz}Z M${k * .62} ${k * .62}H${k * .62 + e}L${k * .62} ${k * .62 + e}Z"
+      fill="rgba(170,215,205,.16)" stroke="rgba(220,255,245,.5)" stroke-width="1.2"/>${t}
+      <text x="${sz * .2}" y="${sz * .09}" font-size="8" fill="rgba(255,255,255,.5)" font-family="IBM Plex Mono">45° · 30 cm</text></svg>`;
+  }
+  const svgRoll = () => `<svg viewBox="0 0 420 46"><defs>
+      <linearGradient id="rl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e5d6"/><stop offset=".3" stop-color="#fbf9f1"/><stop offset=".7" stop-color="#d7d2c1"/><stop offset="1" stop-color="#a9a493"/></linearGradient></defs>
+      <rect x="8" y="2" width="404" height="42" fill="url(#rl)" opacity=".94"/>
+      <ellipse cx="412" cy="23" rx="7" ry="21" fill="#ece8da" stroke="#bdb8a7" stroke-width=".8"/>
+      <ellipse cx="412" cy="23" rx="2.6" ry="7.5" fill="#8b7f66"/><ellipse cx="412" cy="23" rx="4.8" ry="13" fill="none" stroke="#c9c4b2" stroke-width=".6"/>
+      <ellipse cx="8" cy="23" rx="7" ry="21" fill="#d9d4c3"/>
+      <text x="60" y="27" font-size="9" fill="rgba(60,55,45,.55)" font-family="IBM Plex Mono" letter-spacing="2">TRACING PAPER · 90 g/m² · 33 cm</text></svg>`;
+  let toolsBuilt = false;
+  function placeTools(W, H, c, narrow) {
+    const T = id => $(id).style;
+    if (!toolsBuilt) {
+      $('tPencil').innerHTML = svgPencil(); $('tRoll').innerHTML = svgRoll();
+      toolsBuilt = true;
+    }
+    const sl = narrow ? W * .86 : Math.min(W * .48, 620), sq = narrow ? W * .36 : Math.min(H * .5, 300);
+    $('tScale').innerHTML = svgScale(Math.round(sl)); $('tSquare').innerHTML = svgSquare(Math.round(sq));
+    const sh = sl * .075, ph = Math.max(9, c * .62), pl = ph * 20, rh = Math.max(14, c * 1.5), rlen = rh * 9;
+    if (narrow) {               // phone: tools above and below the mat
+      Object.assign(T('tScale'), { width: sl + 'px', height: sh + 'px', left: W * .06 + 'px', top: -sh - c * 3.2 + 'px', transform: 'rotate(-3deg)' });
+      Object.assign(T('tPencil'), { width: pl + 'px', height: ph + 'px', left: W * .1 + 'px', top: H + c * 2.6 + 'px', transform: 'rotate(6deg)' });
+      Object.assign(T('tSquare'), { width: sq + 'px', height: sq + 'px', left: W * .56 + 'px', top: H + c * 2.4 + 'px', transform: 'rotate(-14deg)' });
+      Object.assign(T('tRoll'), { width: rlen + 'px', height: rh + 'px', left: -rlen * .18 + 'px', top: -sh - c * 7 + 'px', transform: 'rotate(4deg)' });
+    } else {                    // desk: tools at the mat's corners, partly under the book
+      Object.assign(T('tScale'), { width: sl + 'px', height: sh + 'px', left: -sl * .12 + 'px', top: H - sh * .4 + 'px', transform: 'rotate(-4deg)' });
+      Object.assign(T('tPencil'), { width: pl + 'px', height: ph + 'px', left: W - pl * .72 + 'px', top: H + ph * .2 + 'px', transform: 'rotate(-9deg)' });
+      Object.assign(T('tSquare'), { width: sq + 'px', height: sq + 'px', left: W - sq * .58 + 'px', top: -sq * .14 + 'px', transform: 'rotate(8deg)' });
+      Object.assign(T('tRoll'), { width: rlen + 'px', height: rh + 'px', left: -rlen * .3 + 'px', top: -rh * .55 + 'px', transform: 'rotate(-6deg)' });
+    }
+  }
   function fit() {
     const narrow = stage.clientWidth * .94 < 600;
     const sw = Math.min(stage.clientWidth * (narrow ? .94 : .86), 2 * 1100);
@@ -273,6 +377,7 @@
     const mx = Math.max(16, h * .08), my = Math.max(14, h * .09);
     padEl.style.width = Math.min(stage.clientWidth - 8, w + mx * 2 + (narrow ? 10 : 30)) + 'px';
     padEl.style.height = (h + my * 2) + 'px';
+    drawMat(padEl.offsetWidth, padEl.offsetHeight, narrow);
     const pageCss = narrow ? w : w / 2;
     HI = pageCss * Math.min(devicePixelRatio, 2) > 1150 ? 'hi' : 'md';
   }
@@ -467,7 +572,7 @@
   const lt = $('lt');
   lt.innerHTML = lt.textContent.split('').map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
   gsap.from('#lt span', { opacity: 0, y: 14, filter: 'blur(6px)', stagger: .045, duration: .9, ease: 'power3.out' });
-  const first = [`pages/${HI}/00.webp`, 'pages/lo/01.webp', 'pages/lo/02.webp', 'tex/wood.webp', 'tex/leather.webp', 'tex/linen.webp', 'tex/paper.webp']
+  const first = [`pages/${HI}/00.webp`, 'pages/lo/01.webp', 'pages/lo/02.webp', 'tex/concrete.webp', 'tex/linen.webp', 'tex/paper.webp']
     .map(src => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = src; }));
   let loaded = 0; first.forEach(p => p.then(() => gsap.to('#lb', { scaleX: ++loaded / first.length, duration: .4, ease: 'power2.out' })));
   Promise.all([...first, new Promise(r => setTimeout(r, reduce ? 150 : 1000))]).then(() => {
