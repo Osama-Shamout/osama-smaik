@@ -184,7 +184,7 @@ import * as THREE from './vendor/three.module.min.js';
 const NP = 80, L = 40;                 // 80 pages = 40 leaves (cover … thank-you)
 const W = 842 / 595;                   // page width (height = 1)
 const GAP = 0.0021;                    // leaf thickness
-const SEG = 60;                        // bend resolution
+const SEG = 44, ROWS = 12;             // bend resolution (along the page / down the page)
 const LAM = 0.032 * W, G = 0.34;       // gutter curve
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = Math.min(screen.width, screen.height) < 700;
@@ -216,11 +216,11 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 } catch (e) { noGL(); throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const maxAniso = renderer.capabilities.getMaxAnisotropy();
+renderer.shadowMap.autoUpdate = false;          // shadows are redrawn only when paper moves
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+const gpu = (() => { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; })();
+let tier = /swiftshader|llvmpipe|software|basic render/i.test(gpu) ? 0 : small ? 1 : 2;
 
 const scene = new THREE.Scene();
 const BG = new THREE.Color('#0d100f');
@@ -233,11 +233,20 @@ scene.add(new THREE.HemisphereLight('#fff7ec', '#2a2622', 1.5));
 const lamp = new THREE.SpotLight('#fff1dc', 2.5, 0, 0.62, 0.9, 0);
 lamp.position.set(-1.5, 5.4, 2.6);
 lamp.castShadow = true;
-lamp.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
 lamp.shadow.bias = -0.00025; lamp.shadow.normalBias = 0.012;
 lamp.shadow.camera.near = 2; lamp.shadow.camera.far = 10;
-lamp.shadow.radius = 4;
 scene.add(lamp, lamp.target);
+// quality tiers: 2 = soft shadows + retina, 1 = cheaper shadows, 0 = no shadows (slow / software GPUs)
+function applyTier() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.5, 2][tier]));
+  renderer.shadowMap.enabled = tier > 0;
+  renderer.shadowMap.type = tier === 2 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  const ms = tier === 2 ? 2048 : 1024;
+  lamp.shadow.mapSize.set(ms, ms); lamp.shadow.map?.dispose(); lamp.shadow.map = null;
+  scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });
+  renderer.shadowMap.needsUpdate = true;
+}
+applyTier();
 
 // ---------------------------------------------------------------- drafting mat + desk
 function matTexture() {
@@ -267,7 +276,7 @@ function matTexture() {
   });
   g.fillStyle = 'rgba(230,240,235,.28)'; g.font = '500 15px "IBM Plex Mono", monospace';
   g.fillText('OSAMA SMAIK  ·  ARCHITECTURE PORTFOLIO  ·  SCALE 1:1  ·  A4 LANDSCAPE', cell * 2 + 6, c.height - cell * 1.3);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 const MAT_W = 120 / 21, MAT_H = MAT_W * 1560 / 2560;
 const mat = new THREE.Mesh(new THREE.PlaneGeometry(MAT_W, MAT_H),
@@ -298,17 +307,16 @@ function paperShader(m) {
 }
 
 const leaves = [];
-const hR = i => (L - 1 - i) * GAP;       // pivot height while resting on the right
-const hL = i => i * GAP;                 // … and on the left
-const RISE = (() => { let y = 0; const ds = W / SEG; for (let j = 1; j <= SEG; j++) y += Math.sin(G * Math.exp(-((j - .5) * ds) / LAM)) * ds; return y; })();
+const BASE = .004;                       // the back board's thickness: keeps every sheet above the mat
+const hR = i => BASE + (L - 1 - i) * GAP; // pivot height while resting on the right
+const hL = i => BASE + i * GAP;           // … and on the left
 
 function leafGeometry() {
-  const g = new THREE.BufferGeometry(), n = (SEG + 1) * 2;
+  const g = new THREE.BufferGeometry(), C = SEG + 1, n = C * (ROWS + 1);
   const uv = new Float32Array(n * 2), idx = [];
-  for (let j = 0; j <= SEG; j++) {
-    uv[j * 2] = j / SEG; uv[j * 2 + 1] = 1;
-    uv[(SEG + 1 + j) * 2] = j / SEG; uv[(SEG + 1 + j) * 2 + 1] = 0;
-    if (j < SEG) { const a = j, b = j + 1, c = SEG + 1 + j, d = SEG + 2 + j; idx.push(a, c, b, b, c, d); }
+  for (let r = 0; r <= ROWS; r++) for (let j = 0; j <= SEG; j++) {
+    const v = r * C + j; uv[v * 2] = j / SEG; uv[v * 2 + 1] = 1 - r / ROWS;
+    if (r < ROWS && j < SEG) { const a = v, b = v + 1, c = v + C, d = v + C + 1; idx.push(a, c, b, b, c, d); }
   }
   g.setIndex(idx);
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
@@ -318,65 +326,88 @@ function leafGeometry() {
 
 for (let i = 0; i < L; i++) {
   const geo = leafGeometry();
-  const fm = new THREE.MeshStandardMaterial({ map: placeholder, roughness: .88, metalness: 0, side: THREE.FrontSide, shadowSide: THREE.DoubleSide });
-  const bm = new THREE.MeshStandardMaterial({ map: placeholder, roughness: .88, metalness: 0, side: THREE.BackSide });
+  const hard = i === 0 || i === L - 1;
+  const fm = new THREE.MeshStandardMaterial({ map: placeholder, roughness: hard ? .7 : .86, metalness: 0, side: THREE.FrontSide, shadowSide: THREE.DoubleSide });
+  const bm = new THREE.MeshStandardMaterial({ map: placeholder, roughness: .86, metalness: 0, side: THREE.BackSide });
   paperShader(fm); paperShader(bm);
   const front = new THREE.Mesh(geo, fm), back = new THREE.Mesh(geo, bm);
   front.castShadow = true; front.receiveShadow = back.receiveShadow = true;
   front.frustumCulled = back.frustumCulled = false;
   scene.add(front, back);
-  leaves.push({ i, geo, front, back, fm, bm, t: 0, lastT: -1, dir: 1, bend: 1.25, hard: i === 0 || i === L - 1, tw: null });
+  leaves.push({ i, geo, front, back, fm, bm, t: 0, goal: 0, lastT: -1, dir: 1, bend: 1.2, corner: 1, cornerAmt: .55,
+    hard, g: hard ? 0 : G, tw: null });
 }
 
+// one sheet of paper: bends along its length, the grabbed corner leads (diagonal curl),
+// and it settles into the gutter when it lies flat. Covers are stiff boards.
+const P = new Float32Array((SEG + 1) * 2);
+function profile(t, dir, bend, g) {             // centre-line of a leaf, used for the page block too
+  const s1 = Math.sin(Math.PI * t), c1 = Math.cos(Math.PI * t), tt = dir > 0 ? t : 1 - t;
+  const k = dir * s1 * (.95 * (1 - tt) - .32 * tt) * bend, ds = W / SEG;
+  let x = 0, y = 0; P[0] = 0; P[1] = 0;
+  for (let j = 1; j <= SEG; j++) {
+    const sm = (j - .5) * ds;
+    const a = Math.PI * t + k * (sm / W - .5) + g * Math.exp(-sm / LAM) * c1;
+    x += Math.cos(a) * ds; y += Math.sin(a) * ds; P[j * 2] = x; P[j * 2 + 1] = y;
+  }
+  return P;
+}
 function shapeLeaf(lf) {
-  const t = lf.t, s1 = Math.sin(Math.PI * t), c1 = Math.cos(Math.PI * t);
-  const tt = lf.dir > 0 ? t : 1 - t;
-  const B = lf.hard ? 0.16 : lf.bend;
-  const k = lf.dir * s1 * (0.95 * (1 - tt) - 0.32 * tt) * B;
-  const py = hR(lf.i) + (hL(lf.i) - hR(lf.i)) * t + s1 * 0.02;
-  const p = lf.geo.attributes.position.array, ds = W / SEG;
-  let x = 0, y = 0;
-  for (let j = 0; j <= SEG; j++) {
-    if (j > 0) {
-      const sm = (j - .5) * ds;
-      const a = Math.PI * t + k * (sm / W - .5) + G * Math.exp(-sm / LAM) * c1;
-      x += Math.cos(a) * ds; y += Math.sin(a) * ds;
+  const t = lf.t, s1 = Math.sin(Math.PI * t), c1 = Math.cos(Math.PI * t), tt = lf.dir > 0 ? t : 1 - t;
+  const B = lf.hard ? .1 : lf.bend;
+  const k = lf.dir * s1 * (.95 * (1 - tt) - .32 * tt) * B;
+  const cz = lf.hard ? 0 : lf.dir * s1 * (1 - .55 * tt) * lf.cornerAmt;
+  const py = hR(lf.i) + (hL(lf.i) - hR(lf.i)) * t + s1 * .02;
+  const p = lf.geo.attributes.position.array, ds = W / SEG, C = SEG + 1;
+  for (let r = 0; r <= ROWS; r++) {
+    const z = -.5 + r / ROWS, lead = lf.corner > 0 ? z + .5 : .5 - z;
+    let x = 0, y = 0;
+    for (let j = 0; j <= SEG; j++) {
+      if (j > 0) {
+        const sm = (j - .5) * ds, u = sm / W;
+        const a = Math.PI * t + k * (u - .5) + cz * lead * (u * Math.sqrt(u) - .4) + lf.g * Math.exp(-sm / LAM) * c1;
+        x += Math.cos(a) * ds; y += Math.sin(a) * ds;
+      }
+      const o = (r * C + j) * 3; p[o] = x; p[o + 1] = py + y; p[o + 2] = z;
     }
-    const o = j * 3, o2 = (SEG + 1 + j) * 3;
-    p[o] = p[o2] = x; p[o + 1] = p[o2 + 1] = py + y; p[o + 2] = -.5; p[o2 + 2] = .5;
   }
   lf.geo.attributes.position.needsUpdate = true;
   lf.geo.computeVertexNormals();
 }
 
-// page-block thickness (the stacked sheets under the top leaf on each side)
+// page block: the stacked sheets under the top leaf, cut to the exact curve of that leaf
+// (so the gutter, the fore-edge and the cover line up with no gaps)
 function edgeTexture() {
-  const c = document.createElement('canvas'); c.width = 8; c.height = 256;
+  const c = document.createElement('canvas'); c.width = 4; c.height = 128;
   const g = c.getContext('2d');
-  for (let y = 0; y < 256; y++) {
-    const v = 226 + Math.round(Math.random() * 22) - (y % 2 ? 16 : 0);
-    g.fillStyle = `rgb(${v},${v - 4},${v - 12})`; g.fillRect(0, y, 8, 1);
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  for (let y = 0; y < 128; y++) { const v = 232 - (y % 2) * 7 + Math.round(Math.random() * 6); g.fillStyle = `rgb(${v},${v - 5},${v - 14})`; g.fillRect(0, y, 4, 1); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; return t;
 }
-const edgeTex = edgeTexture();
-const hidden = new THREE.MeshBasicMaterial({ visible: false });
-function makeBlock(side) {
-  const tex = edgeTex.clone();
-  const em = new THREE.MeshStandardMaterial({ map: tex, roughness: .95 });
-  const gm = new THREE.MeshStandardMaterial({ color: '#8a8478', roughness: 1 });
-  const mats = side > 0 ? [em, gm, hidden, hidden, em, em] : [gm, em, hidden, hidden, em, em];
-  const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mats);
-  m.castShadow = m.receiveShadow = true; m.userData.tex = tex; scene.add(m); return m;
-}
-const blockR = makeBlock(1), blockL = makeBlock(-1);
-function setBlock(m, side, h) {
-  m.visible = h > 0.0005;
+const edgeMat = new THREE.MeshStandardMaterial({ map: edgeTexture(), roughness: .95, side: THREE.DoubleSide });
+function makeBlock() { const m = new THREE.Mesh(new THREE.BufferGeometry(), edgeMat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; }
+const blockR = makeBlock(), blockL = makeBlock();
+function setBlock(m, side, top) {          // top = resting leaf on that side, or null
+  m.visible = !!top && (side > 0 ? hR(top.i) : hL(top.i)) > 0.0001;
   if (!m.visible) return;
-  const x0 = .03 * W, x1 = W * .996;
-  m.scale.set(x1 - x0, h, .996);
-  m.position.set(side * (x0 + x1) / 2, h / 2, 0);
-  m.userData.tex.repeat.set(1, h / (GAP * 128));
+  const py = (side > 0 ? hR(top.i) : hL(top.i)) - .0006;
+  const pr = profile(side > 0 ? 0 : 1, 1, 0, top.g);
+  const pos = [], nor = [], uv = [], stripe = 1 / (GAP * 2);
+  const quad = (a, b, c, d, n) => {            // a b c d counter-clockwise, normal n
+    for (const v of [a, b, c, a, c, d]) { pos.push(v[0], v[1], v[2]); nor.push(...n); uv.push(v[3] ?? 0, v[1] * stripe / 64); }
+  };
+  for (let j = 0; j < SEG; j++) {
+    const x0 = pr[j * 2], y0 = py + pr[j * 2 + 1], x1 = pr[j * 2 + 2], y1 = py + pr[j * 2 + 3];
+    quad([x0, 0, .499], [x1, 0, .499], [x1, y1, .499], [x0, y0, .499], [0, 0, 1]);        // front
+    quad([x1, 0, -.499], [x0, 0, -.499], [x0, y0, -.499], [x1, y1, -.499], [0, 0, -1]);   // back
+  }
+  const xe = pr[SEG * 2], ye = py + pr[SEG * 2 + 1];
+  quad([xe, 0, .499, 0], [xe, 0, -.499, 1], [xe, ye, -.499, 1], [xe, ye, .499, 0], [Math.sign(xe), 0, 0]);  // fore-edge
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  m.geometry.dispose(); m.geometry = g;
 }
 
 // ---------------------------------------------------------------- textures (streamed around the open spread)
@@ -478,18 +509,21 @@ sBtn.onclick = () => { snd.on = !snd.on; sBtn.setAttribute('aria-pressed', snd.o
 // ---------------------------------------------------------------- state + turning
 let cur = 0;                 // leaves turned (0 = closed on the cover, 40 = closed on the back)
 let focus = 'R';             // phone portrait: which page of the spread is in view
-let dirty = true, started = false;
+let dirty = true, started = false, lastActive = 0;
 const portrait = () => innerWidth / innerHeight < .8;
+const recount = () => { cur = 0; while (cur < L && leaves[cur].goal === 1) cur++; };
 
-function turn(lf, to, { dur, quiet = false, delay = 0, ease } = {}) {
+function turn(lf, to, { dur, quiet = false, delay = 0, ease, sound = true } = {}) {
   lf.tw?.kill();
+  lf.goal = to;
   lf.dir = to > lf.t ? 1 : -1;
+  if (!lf.dragged) { lf.corner = 1; lf.cornerAmt = .5; }
   const span = Math.abs(to - lf.t);
-  const d = dur ?? (reduce ? .35 : (lf.hard ? 1.3 : 1.05) * (.35 + .65 * span));
+  const d = dur ?? (reduce ? .35 : (lf.hard ? 1.25 : 1.1) * (.3 + .7 * span));
   lf.tw = gsap.to(lf, {
     t: to, duration: d, delay, ease: ease || 'power2.inOut',
-    onStart: () => soundTurn(lf, d, quiet),
-    onComplete: () => { lf.tw = null; lf.bend = 1.25; },
+    onStart: () => sound && soundTurn(lf, d, quiet),
+    onComplete: () => { lf.tw = null; lf.bend = 1.2; lf.dragged = false; },
   });
 }
 function go(to, opts = {}) {
@@ -519,17 +553,17 @@ const par = { x: 0, y: 0, tx: 0, ty: 0 };
 function frameTarget() {
   if (portrait()) {
     const x = cur === 0 ? W / 2 : cur === L ? -W / 2 : (focus === 'L' ? -W / 2 : W / 2);
-    return { x, w: W * 1.02, tilt: .2 };
+    return { x, w: W * 1.03, tilt: .07 };               // almost straight down: the page reads flat
   }
   if (cur === 0) return { x: W / 2, w: W, tilt: .36 };
   if (cur === L) return { x: -W / 2, w: W, tilt: .36 };
-  return { x: 0, w: 2 * W, tilt: .34 };
+  return { x: 0, w: 2 * W, tilt: .33 };
 }
 let introing = true;
 function frame(animate = true) {
   if (introing) return;
   const f = frameTarget();
-  gsap.to(cs, { ...f, duration: animate && !reduce ? 1.25 : 0, ease: 'power3.inOut', overwrite: 'auto' });
+  gsap.to(cs, { ...f, duration: animate && !reduce ? (portrait() ? .8 : 1.2) : 0, ease: 'power3.inOut', overwrite: 'auto' });
 }
 let uiTop = 80, uiBot = 120;
 function placeCamera() {
@@ -556,116 +590,138 @@ addEventListener('resize', resize);
 
 // ---------------------------------------------------------------- render loop (renders only when something moves)
 const camKey = new THREE.Vector4();
-function tick() {
-  par.x += (par.tx - par.x) * .06; par.y += (par.ty - par.y) * .06;
+let topRi = -2, topLi = -2, slow = 0, frames = 0;
+function tick(time, deltaTime) {
+  if (drag) {                                       // the sheet follows the finger with a little inertia
+    const lf = drag.lf, d = drag.target - lf.t;
+    lf.t = Math.abs(d) < 1e-4 ? drag.target : lf.t + d * .38;
+  }
+  par.x += (par.tx - par.x) * .07; par.y += (par.ty - par.y) * .07;
+  if (Math.abs(par.tx - par.x) < 1e-4) par.x = par.tx;
+  if (Math.abs(par.ty - par.y) < 1e-4) par.y = par.ty;
   let moving = false;
   for (const lf of leaves) if (lf.t !== lf.lastT) { shapeLeaf(lf); lf.lastT = lf.t; moving = true; }
-  // visibility: top resting leaf on each side + any leaf in the air
   let topR = -1, topL = -1;
   for (const lf of leaves) { if (lf.t === 0 && topR < 0) topR = lf.i; if (lf.t === 1) topL = lf.i; }
   for (const lf of leaves) { const v = (lf.t > 0 && lf.t < 1) || lf.i === topR || lf.i === topL; lf.front.visible = lf.back.visible = v; }
-  if (moving) {
-    setBlock(blockR, 1, topR >= 0 ? hR(topR) + RISE - .0008 : 0);
-    setBlock(blockL, -1, topL >= 0 ? hL(topL) + RISE - .0008 : 0);
-  }
+  if (topR !== topRi) { topRi = topR; setBlock(blockR, 1, topR >= 0 ? leaves[topR] : null); moving = true; }
+  if (topL !== topLi) { topLi = topL; setBlock(blockL, -1, topL >= 0 ? leaves[topL] : null); moving = true; }
   const k = camKey.x !== cs.x || camKey.y !== cs.w || camKey.z !== cs.tilt + cs.zoom || camKey.w !== par.x + par.y * 7;
   if (k) { camKey.set(cs.x, cs.w, cs.tilt + cs.zoom, par.x + par.y * 7); placeCamera(); }
-  const busy = leaves.some(l => l.tw);
-  upload(busy ? 2 : 3, busy);
-  if (moving || k || dirty) { renderer.render(scene, camera); dirty = false; }
+  const now = performance.now();
+  if (moving || drag) lastActive = now;
+  upload(1, now - lastActive <= 220);          // big textures only while nothing moves
+  if (moving || k || dirty) {
+    if (moving || dirty) renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera); dirty = false;
+    // drop quality if this device can't keep up while paper moves
+    if (moving && deltaTime < 200) { frames++; if (deltaTime > 26) slow++; }
+    if (frames >= 45) { if (slow > 22 && tier > 0) { tier--; applyTier(); resize(); } frames = slow = 0; }
+  }
 }
 
-// ---------------------------------------------------------------- pointer: drag a page, tap to turn, hover lifts a corner
+// ---------------------------------------------------------------- pointer: swipe/drag a page in the direction you move, tap to turn
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), ndc = new THREE.Vector2();
 function toBook(e) {
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  plane.constant = -(hR(Math.min(cur, L - 1)) + RISE);
-  return ray.ray.intersectPlane(plane, hit) ? hit : null;
+  plane.constant = -.05;
+  return ray.ray.intersectPlane(plane, hit) ? hit.clone() : null;
 }
 let drag = null, down = null, peek = null;
 canvas.addEventListener('pointerdown', e => {
-  if (!started) return;
+  if (!started || down) return;
   canvas.setPointerCapture(e.pointerId);
   const p = toBook(e);
-  down = { x: e.clientX, y: e.clientY, time: performance.now(), bx: p ? p.x : 0, bz: p ? p.z : 9 };
+  down = { id: e.pointerId, x: e.clientX, y: e.clientY, time: performance.now(), p };
 });
 canvas.addEventListener('pointermove', e => {
-  const p = toBook(e);
   if (e.pointerType === 'mouse' && !down) {          // parallax + corner peek
     par.tx = e.clientX / innerWidth * 2 - 1; par.ty = e.clientY / innerHeight * 2 - 1;
-    hover(p);
+    hover(toBook(e));
   }
-  if (!down) return;
-  if (!drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7 && Math.abs(down.bz) < .75) {
-    const side = down.bx >= 0 ? 1 : -1;
-    const i = side > 0 ? cur : cur - 1;
-    if (peek && peek.lf.i === i) unpeek(true);
-    if (i >= 0 && i < L && !leaves[i].tw) {
-      const lf = leaves[i]; lf.dir = side; lf.bend = 1.7;
-      drag = { lf, side, samples: [] };
-      soundTurn(lf, 0, true);
-      canvas.className = 'grabbing';
+  if (!down || e.pointerId !== down.id || down.done) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (!drag && Math.hypot(dx, dy) > 8) {
+    if (Math.abs(dx) < Math.abs(dy) * .7) { down.done = true; return; }   // vertical gesture: ignore
+    const fwd = dx < 0;
+    if (portrait() && cur > 0 && cur < L && ((fwd && focus === 'L') || (!fwd && focus === 'R'))) {
+      down.done = true; (fwd ? next : prev)(); return;                     // phone: slide to the other page first
     }
+    const i = fwd ? cur : cur - 1;
+    if (i < 0 || i >= L) { down.done = true; return; }
+    const lf = leaves[i];
+    if (peek && peek.lf === lf) { peek = null; }
+    lf.tw?.kill(); lf.tw = null;
+    lf.dragged = true; lf.dir = fwd ? 1 : -1; lf.bend = 1.3; lf.cornerAmt = .9;
+    lf.corner = (down.p ? down.p.z : .3) >= 0 ? 1 : -1;
+    const p = toBook(e);
+    drag = { lf, fwd, t0: lf.t, x0: p ? p.x : 0, sx: e.clientX, target: lf.t, samples: [] };
+    soundTurn(lf, 0, true);
+    setCursor('grabbing'); hideHint();
   }
-  if (drag && p) {
-    const t = Math.acos(Math.max(-1, Math.min(1, p.x / W))) / Math.PI;
-    drag.lf.t = Math.max(0, Math.min(1, t));
-    drag.samples.push({ t: drag.lf.t, ms: performance.now() }); if (drag.samples.length > 6) drag.samples.shift();
+  if (drag) {
+    const p = toBook(e);
+    const dW = p ? p.x - drag.x0 : (e.clientX - drag.sx) / innerWidth * 2 * W;
+    drag.target = Math.max(0, Math.min(1, drag.t0 - dW / (1.5 * W)));
+    drag.samples.push({ t: drag.target, ms: performance.now() }); if (drag.samples.length > 5) drag.samples.shift();
   }
 });
 function release(e) {
-  if (!down) return;
-  const tap = !drag && performance.now() - down.time < 450 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8;
+  if (!down || e.pointerId !== down.id) return;
+  const tap = !drag && !down.done && performance.now() - down.time < 450 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8;
   if (drag) {
-    const { lf, side, samples } = drag, a = samples[0], b = samples[samples.length - 1];
+    const { lf, fwd, samples } = drag, a = samples[0], b = samples[samples.length - 1];
     const v = a && b && b.ms > a.ms ? (b.t - a.t) / ((b.ms - a.ms) / 1000) : 0;
-    let done = side > 0 ? (lf.t > .5 && v > -.6) || v > 1.1 : (lf.t < .5 && v < .6) || v < -1.1;
-    lf.bend = 1.25;
-    if (side > 0) {
-      if (done) { cur = lf.i + 1; focus = 'L'; turn(lf, 1, { quiet: true, ease: 'power2.out' }); play('bookPlace' + (2 + (Math.random() * 2 | 0)), .22, 1, .45); }
-      else turn(lf, 0, { quiet: true, ease: 'power2.out' });
-    } else {
-      if (done) { cur = lf.i; focus = cur === 0 ? 'R' : 'R'; turn(lf, 0, { quiet: true, ease: 'power2.out' }); play('bookPlace' + (2 + (Math.random() * 2 | 0)), .22, 1, .45); }
-      else turn(lf, 1, { quiet: true, ease: 'power2.out' });
-    }
-    if (done) changed();
-    canvas.className = '';
-  } else if (tap && Math.abs(down.bz) < 1.2) {
+    const to = v > .9 ? 1 : v < -.9 ? 0 : lf.t > .5 ? 1 : 0;
+    const was = cur;
+    lf.bend = 1.2;
+    turn(lf, to, { quiet: true, sound: false, ease: 'power2.out', dur: reduce ? .25 : Math.min(.9, .28 + .8 * Math.abs(to - lf.t)) });
+    if (to !== (fwd ? 0 : 1)) play('bookPlace' + (2 + (Math.random() * 2 | 0)), .24, 1, .3);
+    recount();
+    if (cur !== was) { focus = cur > was ? 'L' : 'R'; if (cur === 0) focus = 'R'; changed(); }
+    drag = null; setCursor('');
+  } else if (tap && down.p && Math.abs(down.p.z) < 1.1) {
     if (portrait()) (e.clientX > innerWidth / 2 ? next : prev)();
-    else (down.bx >= 0 ? next : prev)();
+    else (down.p.x >= 0 ? next : prev)();
   }
-  drag = null; down = null;
+  down = null;
 }
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
-canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { par.tx = par.ty = 0; unpeek(); } });
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !down) { par.tx = par.ty = 0; unpeek(); setCursor(''); } });
+let wheelAt = 0;
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const now = performance.now(); if (now - wheelAt < 420 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 12) return;
+  wheelAt = now; (e.deltaY + e.deltaX > 0 ? next : prev)();
+}, { passive: false });
 
+let cursorNow = '';
+function setCursor(c) { if (c !== cursorNow) { cursorNow = c; canvas.className = c; } }
 function hover(p) {
   if (!started || drag) return;
   const onBook = p && Math.abs(p.z) < .5 && Math.abs(p.x) < W;
-  canvas.className = onBook ? 'point' : '';
   let want = null;
   if (onBook && p.x > W * .8 && cur < L) want = leaves[cur];
   if (onBook && p.x < -W * .8 && cur > 0 && !portrait()) want = leaves[cur - 1];
+  setCursor(want ? 'grab' : onBook ? 'point' : '');
   if (want && want.tw && want !== peek?.lf) want = null;
   if (want === (peek && peek.lf)) return;
   unpeek();
   if (want) {
-    const to = want.t < .5 ? .05 : .95;
+    const to = want.t < .5 ? .045 : .955;
     peek = { lf: want, home: want.t < .5 ? 0 : 1 };
-    want.dir = to > want.t ? 1 : -1; want.bend = 2.2;
-    want.tw = gsap.to(want, { t: to, duration: .5, ease: 'power3.out', onComplete: () => { want.tw = null; } });
-    canvas.className = 'grab';
+    want.dir = to > want.t ? 1 : -1; want.bend = 2.4; want.corner = p.z >= 0 ? 1 : -1; want.cornerAmt = 1.4;
+    want.tw = gsap.to(want, { t: to, duration: .55, ease: 'power3.out', onComplete: () => { want.tw = null; } });
   }
 }
-function unpeek(now) {
+function unpeek() {
   if (!peek) return;
   const { lf, home } = peek; peek = null;
-  if (Math.abs(lf.t - home) > .2) return;            // it became a real turn
+  if (lf.goal !== home || Math.abs(lf.t - home) > .2) return;   // it became a real turn
   lf.tw?.kill();
-  if (now) { lf.tw = null; return; }
-  lf.tw = gsap.to(lf, { t: home, duration: .45, ease: 'power3.out', onComplete: () => { lf.tw = null; lf.bend = 1.25; } });
+  lf.tw = gsap.to(lf, { t: home, duration: .45, ease: 'power3.out', onComplete: () => { lf.tw = null; lf.bend = 1.2; } });
 }
 
 // ---------------------------------------------------------------- UI
