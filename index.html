@@ -434,11 +434,11 @@
     s.buffer = buf[name]; s.playbackRate.value = rate; g.gain.value = vol;
     s.connect(g).connect(master); s.start();
   }
-  function turnSound(hard) {
-    if (hard) return play('cover', .9, .92 + Math.random() * .06);
+  function turnSound(hard, v = 1) {
+    if (hard) return play('cover', .9 * v, .92 + Math.random() * .06);
     const pool = ['turn1', 'turn2', 'turn3', 'turn4'].filter(n => n !== lastName);
     lastName = pool[Math.random() * pool.length | 0];
-    play(lastName, .85, .94 + Math.random() * .1);
+    play(lastName, .85 * v, (v < 1 ? 1.08 : .94) + Math.random() * .1);
   }
 
   // ---------- book ----------
@@ -458,20 +458,20 @@
   let cur = 0;
   const isPortrait = () => pf.getOrientation() === 'portrait';
 
-  function layout(animate) {
+  function layout(animate, at = cur, dur = 1, ease = 'power3.inOut') {
     const r = pf.getBoundsRect(); if (!r) return;
     const portrait = isPortrait();
     document.body.classList.toggle('portrait', portrait);
     const pw = r.pageWidth, H = r.height, top = r.top;
     let left = r.left, width = r.width, dx = 0;
     if (portrait) { left = r.left + pw; width = pw; }
-    else if (cur === 0) { left = r.left + pw; width = pw; dx = -pw / 2; }
-    else if (cur >= N - 1) { width = pw; dx = pw / 2; }
+    else if (at === 0) { left = r.left + pw; width = pw; dx = -pw / 2; }
+    else if (at >= N - 1) { width = pw; dx = pw / 2; }
     const T = Math.max(3, Math.min(15, pw * .022));
-    const done = cur / (N - 1);
+    const done = at / (N - 1);
     const wl = portrait ? 0 : T * done, wr = portrait ? T * .6 : T * (1 - done);
-    const d = animate && !reduce ? 1 : 0, ease = 'power3.inOut';
-    const showL = !portrait && cur > 0, showR = cur < N - 1;
+    const d = animate && !reduce ? dur : 0;
+    const showL = !portrait && at > 0, showR = at < N - 1;
     const m = Math.max(4, pw * .014);
     gsap.to(shift, { x: dx, duration: d, ease });
     gsap.to(caseEl, { left: left - m - (showL ? wl : 0), top: top - m, width: width + 2 * m + (showL ? wl : 0) + (showR ? wr : 0), height: H + 2 * m, opacity: 1, duration: d, ease });
@@ -494,14 +494,22 @@
     menu.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.s === ch.s));
   }
 
-  pf.on('flip', e => { cur = e.data; around(cur); ui(); layout(true); });
+  // the book glides to the centre *while* the cover turns, in one motion with the page
+  pf.on('flipAnim', e => {
+    const { dir, ms } = e.data, back = dir === 1;
+    const at = isPortrait() ? Math.max(0, Math.min(N - 1, cur + (back ? -1 : 1)))
+      : back ? (cur <= 2 ? 0 : cur >= N - 1 ? N - 3 : cur - 2) : (cur === 0 ? 1 : cur >= N - 3 ? N - 1 : cur + 2);
+    layout(true, at, Math.max(.35, ms / 1000), 'sine.inOut');
+  });
+  pf.on('flip', e => { cur = e.data; if (riffle) setTimeout(riffle.step, 30); around(cur); ui(); layout(true, cur, .6); });   // no-op when the glide already got there
   let lastState = 'read';
   pf.on('changeState', e => {
     const st = e.data;
     // one sound when the paper starts to move: grabbed by hand, or a click/key starts the turn
     if ((st === 'user_fold' && lastState !== 'user_fold') || (st === 'flipping' && lastState !== 'user_fold' && lastState !== 'flipping')) {
-      const p = pf.getCurrentPageIndex();
-      turnSound(p === 0 || p >= N - 2);
+      const p = pf.getCurrentPageIndex(), hard = p === 0 || p >= N - 2;
+      if (!riffle) turnSound(hard);
+      else if (hard || riffle.n % 3 === 1) turnSound(hard, .5);   // a quieter riffle, not 40 overlapping sounds
       hideHint();
     }
     lastState = st;
@@ -510,13 +518,33 @@
   pf.on('update', () => layout(false));
   addEventListener('resize', () => requestAnimationFrame(() => { fit(); pf.update(); layout(false); }));
 
-  prevB.onclick = () => pf.flipPrev('bottom');
-  nextB.onclick = () => pf.flipNext('bottom');
+  prevB.onclick = () => { stopRiffle(); pf.flipPrev('bottom'); };
+  nextB.onclick = () => { stopRiffle(); pf.flipNext('bottom'); };
+
+  // ---------- jumping far: leaf through every page in between, fast in the middle, slow at both ends ----------
+  const settings = pf.getSettings(), baseTime = settings.flippingTime;
+  let riffle = null;
+  function stopRiffle() { riffle = null; settings.flippingTime = baseTime; }
   function jump(s) {
+    stopRiffle();
+    const target = pageOfSpread(s);
     if (spreadOf(cur) === s) return;
-    const p = pageOfSpread(s);
-    around(p);
-    pf.flip(p, 'bottom');
+    const portrait = isPortrait(), fwd = target > cur;
+    const dist = () => portrait ? Math.abs(target - cur) : Math.abs(s - spreadOf(cur));
+    const total = dist();
+    for (let i = Math.min(cur, target); i <= Math.max(cur, target); i++) load(i, false);
+    around(target);
+    const fast = reduce ? 120 : Math.max(75, Math.min(380, 2400 / total));     // a long jump still takes only ~3–4 s
+    const r = riffle = { n: 0, step() {
+      if (riffle !== r) return;
+      const left = dist();
+      if (left === 0) return stopRiffle();
+      const k = total - left;                       // turns done so far
+      settings.flippingTime = reduce ? 120 : k === 0 ? 720 : left === 1 ? 900 : left === 2 ? fast * 1.8 : k === 1 ? fast * 1.5 : fast;
+      r.n++;
+      fwd ? pf.flipNext('bottom') : pf.flipPrev('bottom');
+    } };
+    r.step();
   }
   range.oninput = () => range.style.setProperty('--p', range.value / S * 100 + '%');
   range.onchange = () => jump(+range.value);
@@ -537,15 +565,15 @@
     if (zoom.classList.contains('open')) { if (e.key === 'Escape') closeZoom(); return; }
     if (e.key === 'Escape') return toggleMenu(false);
     if (e.target === range) return;
-    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); pf.flipNext('bottom'); }
-    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); pf.flipPrev('bottom'); }
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); stopRiffle(); pf.flipNext('bottom'); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); stopRiffle(); pf.flipPrev('bottom'); }
     else if (e.key === 'Home') jump(0); else if (e.key === 'End') jump(S);
   });
   let wheelAt = 0;
   stage.addEventListener('wheel', e => {
     e.preventDefault();
     const now = performance.now(); if (now - wheelAt < 700 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 14) return;
-    wheelAt = now; (e.deltaY + e.deltaX > 0 ? pf.flipNext('bottom') : pf.flipPrev('bottom'));
+    wheelAt = now; stopRiffle(); (e.deltaY + e.deltaX > 0 ? pf.flipNext('bottom') : pf.flipPrev('bottom'));
   }, { passive: false });
 
   const fsB = $('fs');
