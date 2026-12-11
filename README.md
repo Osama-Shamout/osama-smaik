@@ -2,7 +2,9 @@
 
 Page-curl book (StPageFlip, patched for easier drags on phones): paper bends with the mouse or finger, slow magazine-style turns, hard covers, page-block edges. GSAP for motion.
 
-Theme from the book itself: mocha-charcoal desk, drafting mat with ivory cm grid and ruler numbers, ivory paper boards, sepia accents; SVG drafting tools (scale ruler, set square, pencil, tracing roll). Paper grain from ambientCG (CC0).
+Theme from the book itself: dark walnut desk (ambientCG Wood051), leather drafting mat (Leather030) with an ivory cm grid and ruler numbers, ivory paper boards (Paper006), sepia accents; SVG drafting tools. All textures CC0 from ambientCG, 2K, baked with their normal maps and graded to the book's palette.
+
+Pages: `pages/{lo,md,hi}` for the book, `pages/uhd` (300 dpi, 3400 px) for 4K screens and the zoom view.
 Pages: PDF rendered to WebP in 4 sizes (`pages/xs` 256, `lo` 560, `md` 1100, `hi` 1600), streamed around the open spread.
 Sound: page turns from Pixabay (Pixabay Content License), see `sound/CREDITS.txt`. Decoded on load, one sound per turn matched to its length, 25% volume.
 
