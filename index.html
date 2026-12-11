@@ -399,12 +399,12 @@
     for (let k = -8; k <= -4; k++) load(p + k, false);
   }
 
-  // ---------- sound: recorded paper (Pixabay), at half volume, decoded before the first click ----------
+  // ---------- sound: recorded paper (Pixabay), at low volume, decoded before the first click ----------
   const SND = ['turn1', 'turn2', 'turn3', 'turn4', 'grab', 'riffle'];
   let ac = null, master = null; const buf = {};
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    master = ac.createGain(); master.gain.value = .25;
+    master = ac.createGain(); master.gain.value = .0625;   // 25% of the earlier level
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 8500;   // soft, papery, no hiss
     master.connect(lp).connect(ac.destination);
     SND.forEach(n => fetch(`sound/${n}.mp3?v=9`).then(r => r.arrayBuffer())
