@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="tex/desk.webp">
 <link rel="preload" as="image" href="tex/mat.webp">
+<link rel="preload" as="image" href="tex/cloth.webp">
 <style>
   :root{
     --ink:#f1ebe0; --muted:rgba(241,235,224,.58); --faint:rgba(241,235,224,.16);
@@ -60,8 +61,8 @@
   #pad .ang{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 
   /* drafting tools lying on the desk (decoration) */
-  .tool{position:absolute;pointer-events:none;filter:drop-shadow(0 calc(var(--c)*.4) calc(var(--c)*.3) rgba(0,0,0,.5))}
-  .tool svg{display:block;width:100%;height:100%;overflow:visible}
+  .tool{position:absolute;pointer-events:none}
+  .tool img{display:block;width:100%;height:100%;user-select:none}
 
   #shift{position:relative;will-change:transform}
   #book{width:100%;height:100%}
@@ -70,10 +71,11 @@
   /* each half is one side of a single ellipse centred on the spine */
   #floorL{background:radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.75),transparent)}
   #floorR{background:radial-gradient(farthest-side at 0% 50%,rgba(0,0,0,.75),transparent)}
-  /* ivory boards, the same paper as the cover */
-  .case{border-radius:6px;
-    background:linear-gradient(rgba(240,235,226,.55),rgba(240,235,226,.55)),url(tex/paper-hq.webp) center/900px auto repeat,#e6dfd2;
-    box-shadow:0 0 0 1px rgba(60,45,35,.25),0 1px 0 #cfc6b6,0 2px 0 #bfb5a3,0 3px 0 #a99e8b,0 26px 44px -16px rgba(0,0,0,.75),0 10px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+  /* hard boards bound in dark linen bookcloth, the colour of the book's dark sheets (ambientCG Fabric030, CC0) */
+  .case{border-radius:5px;
+    background:linear-gradient(160deg,rgba(255,236,214,.07),transparent 45%,rgba(0,0,0,.18)),url(tex/cloth.webp) center/420px auto repeat,#2f2a28;
+    box-shadow:inset 0 1px 0 rgba(255,240,222,.14),inset 0 0 0 1px rgba(255,240,222,.05),inset 0 -1px 0 rgba(0,0,0,.4),
+      0 0 0 1px rgba(0,0,0,.35),0 1px 0 #241f1d,0 2px 0 #1e1a18,0 3px 0 #181413,0 26px 44px -16px rgba(0,0,0,.8),0 10px 20px rgba(0,0,0,.45)}
   /* the page block's edge: many fine sheets */
   .edge{background:
       linear-gradient(180deg,rgba(255,255,255,.18),transparent 30%,rgba(0,0,0,.12)),
@@ -317,74 +319,37 @@
       <text x="${ox + L * .37}" y="${H - oy - L * .1}" fill="rgba(239,233,220,.4)" font-family="IBM Plex Mono" font-size="${Math.max(7, c * .34)}">45°</text>`;
     placeTools(W, H, c, narrow);
   }
-  function svgScale(len) {      // triangular architect's scale ruler, 1:100 / 1:50 faces
-    let t = '';
-    for (let i = 0; i <= 100; i++) {
-      const x = 14 + i * (len - 28) / 100, hh = i % 10 ? (i % 5 ? 5 : 8) : 12;
-      t += `<path d="M${x.toFixed(1)} 4v${hh}" stroke="#2b2f2e" stroke-width="${i % 10 ? .6 : 1}"/>`;
-      if (!(i % 10)) t += `<text x="${x.toFixed(1)}" y="24" font-size="7" text-anchor="middle" fill="#2b2f2e" font-family="IBM Plex Mono">${i / 10}</text>`;
-    }
-    for (let i = 0; i <= 50; i++) {
-      const x = 14 + i * (len - 28) / 50, hh = i % 5 ? 4 : 7;
-      t += `<path d="M${x.toFixed(1)} 46v${-hh}" stroke="#3a3f3d" stroke-width=".6"/>`;
-    }
-    return `<svg viewBox="0 0 ${len} 50" preserveAspectRatio="none"><defs>
-      <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f2ee"/><stop offset=".55" stop-color="#d9dbd5"/><stop offset=".56" stop-color="#b9bcb6"/><stop offset="1" stop-color="#9da19b"/></linearGradient></defs>
-      <rect x="0" y="0" width="${len}" height="50" rx="2" fill="url(#sg)"/>
-      <rect x="0" y="0" width="${len}" height="1.2" fill="#fff" opacity=".8"/>${t}
-      <text x="${len - 18}" y="24" font-size="8" text-anchor="end" fill="#8a6a4a" font-family="IBM Plex Mono" font-weight="500">1:100</text>
-      <text x="${len - 18}" y="37" font-size="7" text-anchor="end" fill="#3a3f3d" font-family="IBM Plex Mono">1:50  m</text></svg>`;
-  }
-  const svgPencil = () => `<svg viewBox="0 0 400 20"><defs>
-      <linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5e60"/><stop offset=".35" stop-color="#2a2d2f"/><stop offset="1" stop-color="#121314"/></linearGradient>
-      <linearGradient id="pm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f2"/><stop offset=".45" stop-color="#a9adaf"/><stop offset="1" stop-color="#5b5f61"/></linearGradient>
-      <pattern id="kn" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h3" stroke="#000" stroke-opacity=".55" stroke-width="1"/></pattern></defs>
-      <rect x="0" y="4" width="22" height="12" rx="3" fill="url(#pm)"/>
-      <rect x="6" y="1.5" width="70" height="3" rx="1.5" fill="url(#pm)"/>
-      <rect x="20" y="3" width="250" height="14" rx="2" fill="url(#pb)"/>
-      <rect x="226" y="3" width="6" height="14" fill="#a98863"/>
-      <rect x="270" y="3.6" width="78" height="12.8" fill="url(#pm)"/><rect x="270" y="3.6" width="78" height="12.8" fill="url(#kn)"/>
-      <path d="M348 3.6 L384 8.6 L384 11.4 L348 16.4Z" fill="url(#pm)"/>
-      <rect x="384" y="9.2" width="14" height="1.6" fill="#6d7173"/><rect x="396" y="9.4" width="4" height="1.2" fill="#2a2a2a"/></svg>`;
-  function svgSquare(sz) {      // 45° acrylic set square with a cut-out and mm scale
-    let t = '';
-    for (let i = 0; i <= 150; i++) {
-      const x = 10 + i * (sz - 40) / 150, hh = i % 10 ? (i % 5 ? 3 : 5) : 8;
-      t += `<path d="M${x.toFixed(1)} 2v${hh}" stroke="rgba(255,255,255,.55)" stroke-width=".6"/>`;
-      if (!(i % 20) && i) t += `<text x="${x.toFixed(1)}" y="17" font-size="6.5" text-anchor="middle" fill="rgba(255,255,255,.6)" font-family="IBM Plex Mono">${i / 10}</text>`;
-    }
-    const k = sz * .3, e = sz - k * 2.1;
-    return `<svg viewBox="0 0 ${sz} ${sz}"><path fill-rule="evenodd" d="M0 0H${sz}L0 ${sz}Z M${k * .62} ${k * .62}H${k * .62 + e}L${k * .62} ${k * .62 + e}Z"
-      fill="rgba(170,215,205,.16)" stroke="rgba(220,255,245,.5)" stroke-width="1.2"/>${t}
-      <text x="${sz * .2}" y="${sz * .09}" font-size="8" fill="rgba(255,255,255,.5)" font-family="IBM Plex Mono">45° · 30 cm</text></svg>`;
-  }
-  const svgRoll = () => `<svg viewBox="0 0 420 46"><defs>
-      <linearGradient id="rl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e5d6"/><stop offset=".3" stop-color="#fbf9f1"/><stop offset=".7" stop-color="#d7d2c1"/><stop offset="1" stop-color="#a9a493"/></linearGradient></defs>
-      <rect x="8" y="2" width="404" height="42" fill="url(#rl)" opacity=".94"/>
-      <ellipse cx="412" cy="23" rx="7" ry="21" fill="#ece8da" stroke="#bdb8a7" stroke-width=".8"/>
-      <ellipse cx="412" cy="23" rx="2.6" ry="7.5" fill="#8b7f66"/><ellipse cx="412" cy="23" rx="4.8" ry="13" fill="none" stroke="#c9c4b2" stroke-width=".6"/>
-      <ellipse cx="8" cy="23" rx="7" ry="21" fill="#d9d4c3"/>
-      <text x="60" y="27" font-size="9" fill="rgba(60,55,45,.55)" font-family="IBM Plex Mono" letter-spacing="2">TRACING PAPER · 90 g/m² · 33 cm</text></svg>`;
+  // drafting tools: Cycles renders of real models (tools/tools3d_scene.py), shadows baked in.
+  // obj = the object's share of the image width, so a tool keeps the size it had on the mat.
+  const TOOLS = {
+    tScale:  { src: 'ruler',  obj: 30 / 34,   ar: 329 / 1600 },
+    tPencil: { src: 'pencil', obj: 15.6 / 18.6, ar: 140 / 1000 },
+    tSquare: { src: 'square', obj: 20 / 23,   ar: 1 },
+    tRoll:   { src: 'roll',   obj: 33 / 37,   ar: 320 / 1600 },
+  };
   let toolsBuilt = false;
   function placeTools(W, H, c, narrow) {
-    const T = id => $(id).style;
     if (!toolsBuilt) {
-      $('tPencil').innerHTML = svgPencil(); $('tRoll').innerHTML = svgRoll();
+      for (const id in TOOLS) $(id).innerHTML = `<img src="tex/tools/${TOOLS[id].src}.webp" alt="" draggable="false" decoding="async">`;
       toolsBuilt = true;
     }
+    // put(id, length of the object in px, centre x, centre y, rotation)
+    const put = (id, len, cx, cy, rot) => {
+      const t = TOOLS[id], w = len / t.obj, h = w * t.ar;
+      Object.assign($(id).style, { width: w + 'px', height: h + 'px', left: cx - w / 2 + 'px', top: cy - h / 2 + 'px', transform: `rotate(${rot}deg)` });
+    };
     const sl = narrow ? W * .86 : Math.min(W * .48, 620), sq = narrow ? W * .36 : Math.min(H * .5, 300);
-    $('tScale').innerHTML = svgScale(Math.round(sl)); $('tSquare').innerHTML = svgSquare(Math.round(sq));
-    const sh = sl * .075, ph = Math.max(9, c * .62), pl = ph * 20, rh = Math.max(14, c * 1.5), rlen = rh * 9;
+    const sh = sl * .1, pl = Math.max(9, c * .62) * 20, rh = Math.max(14, c * 1.5), rl = rh * 9;
     if (narrow) {               // phone: tools above and below the mat
-      Object.assign(T('tScale'), { width: sl + 'px', height: sh + 'px', left: W * .06 + 'px', top: -sh - c * 3.2 + 'px', transform: 'rotate(-3deg)' });
-      Object.assign(T('tPencil'), { width: pl + 'px', height: ph + 'px', left: W * .1 + 'px', top: H + c * 2.6 + 'px', transform: 'rotate(6deg)' });
-      Object.assign(T('tSquare'), { width: sq + 'px', height: sq + 'px', left: W * .56 + 'px', top: H + c * 2.4 + 'px', transform: 'rotate(-14deg)' });
-      Object.assign(T('tRoll'), { width: rlen + 'px', height: rh + 'px', left: -rlen * .18 + 'px', top: -sh - c * 7 + 'px', transform: 'rotate(4deg)' });
+      put('tScale', sl, W * .06 + sl / 2, -sh / 2 - c * 3.2, -3);
+      put('tPencil', pl, W * .1 + pl / 2, H + c * 2.2, 5);
+      put('tSquare', sq * .72, W * .8, H + c * 1.2 + sq * .3, 82);
+      put('tRoll', rl, -rl * .18 + rl / 2, -sh - c * 7 + rh / 2, 4);
     } else {                    // desk: tools at the mat's corners, partly under the book
-      Object.assign(T('tScale'), { width: sl + 'px', height: sh + 'px', left: -sl * .12 + 'px', top: H - sh * .4 + 'px', transform: 'rotate(-4deg)' });
-      Object.assign(T('tPencil'), { width: pl + 'px', height: ph + 'px', left: W - pl * .72 + 'px', top: H + ph * .2 + 'px', transform: 'rotate(-9deg)' });
-      Object.assign(T('tSquare'), { width: sq + 'px', height: sq + 'px', left: W - sq * .58 + 'px', top: -sq * .14 + 'px', transform: 'rotate(8deg)' });
-      Object.assign(T('tRoll'), { width: rlen + 'px', height: rh + 'px', left: -rlen * .3 + 'px', top: -rh * .55 + 'px', transform: 'rotate(-6deg)' });
+      put('tScale', sl, -sl * .12 + sl / 2, H + sh * .1, -4);
+      put('tPencil', pl, W - pl * .72 + pl / 2, H + c * .8, -9);
+      put('tSquare', sq, W - sq * .58 + sq / 2, -sq * .14 + sq / 2, 98);
+      put('tRoll', rl, -rl * .3 + rl / 2, 0, -6);
     }
   }
   function fit() {
