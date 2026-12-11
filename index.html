@@ -172,10 +172,17 @@
   #loader .bar i{position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left}
   #loader .s{margin-top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--muted);text-align:center;text-transform:uppercase}
 
-  #zoom{position:fixed;inset:0;z-index:80;background:rgba(12,8,6,.97);display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+  /* zoom: the whole spread fitted to the screen, then wheel / pinch / double-click to go closer, drag to move */
+  #zoom{position:fixed;inset:0;z-index:80;background:rgba(22,18,17,.99);display:none;overflow:hidden;touch-action:none;cursor:zoom-in}
   #zoom.open{display:block}
-  #zoom .imgs{display:flex;width:max-content;min-width:100%;min-height:100%;align-items:center;justify-content:center;padding:76px 20px 40px}
-  #zoom img{width:min(1600px,190vw);height:auto;display:block;outline:1px solid oklch(1 0 0 / .1);outline-offset:-1px}
+  #zoom.zoomed{cursor:grab} #zoom.zoomed.drag{cursor:grabbing}
+  #zoom .imgs{position:absolute;left:50%;top:50%;display:flex;transform-origin:0 0;will-change:transform;
+    box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+  #zoom .imgs::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:7%;translate:-50% 0;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(0,0,0,.08) 35%,rgba(0,0,0,.32) 49%,rgba(255,255,255,.12) 51%,rgba(0,0,0,.06) 62%,transparent)}
+  #zoom .imgs.one::after{display:none}
+  #zoom img{display:block;height:100%;width:auto;user-select:none;-webkit-user-drag:none;background:#efebe3}
+  #zoom .zb{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;display:flex;gap:6px;z-index:2}
   #zoom .x{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:2}
   #zoom .zt{position:fixed;top:max(28px,calc(env(safe-area-inset-top) + 12px));left:20px;font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
 
@@ -247,13 +254,17 @@
 </footer>
 
 <div id="zoom" role="dialog" aria-label="Zoomed pages">
-  <div class="zt">Pinch or scroll to read</div>
+  <div class="zt">Scroll · pinch · double-click to zoom</div>
+  <div class="zb">
+    <button class="ic glass" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button class="ic glass" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+  </div>
   <button class="ic x glass" id="zx" aria-label="Close zoom"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="imgs" id="zimgs"></div>
 </div>
 
-<script src="vendor/gsap.min.js?v=10"></script>
-<script src="vendor/page-flip.browser.js?v=10"></script>
+<script src="vendor/gsap.min.js?v=11"></script>
+<script src="vendor/page-flip.browser.js?v=11"></script>
 <script>
 (() => {
   const N = 80, S = 40;                 // 80 pages, 40 spreads (+ the closed cover)
@@ -466,12 +477,8 @@
 
   let was = { L: false, R: true, eL: false, eR: true };
   function part(el, key, geo, show, d, ease) {
-    if (d && show && !was[key]) {            // appears with the page that lands on it
-      gsap.killTweensOf(el); gsap.set(el, { ...geo, opacity: 0 });
-      gsap.to(el, { opacity: 1, duration: d * .2, delay: d * .8, ease: 'power1.out' });
-    } else if (d && !show && was[key]) {     // leaves with the page that lifts off it
-      gsap.killTweensOf(el);
-      gsap.to(el, { opacity: 0, duration: Math.min(.25, d * .25), ease: 'power1.in' });
+    if (d && show !== was[key]) {            // a cover is turning: syncBoards fades it with the paper
+      gsap.killTweensOf(el); gsap.set(el, geo);
     } else gsap.to(el, { ...geo, opacity: show ? 1 : 0, duration: d, ease });
     was[key] = show;
   }
@@ -496,6 +503,25 @@
     const fl = showL ? spine - pw : spine, fw = (showR ? spine + pw : spine) - fl;
     gsap.to(floor, { left: fl - fw * .03, top: top + H * .88, width: fw * 1.06, height: H * .2, opacity: 1, duration: d, ease });
   }
+
+  // While a cover turns, the board under it fades exactly as far as the paper has travelled,
+  // so the empty board is never seen appearing or vanishing.
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function syncBoards() {
+    const fc = pf.flipController, calc = fc && fc.calc;
+    if (!calc || isPortrait()) return;
+    const r = pf.getBoundsRect(); if (!r) return;
+    const p = Math.min(1, Math.max(0, (r.pageWidth - calc.getPosition().x) / (2 * r.pageWidth)));
+    const back = calc.getDirection() === 1;
+    let L = null, Rr = null;
+    if (!back && cur === 0) L = smooth(.5, .97, p);                 // front cover lands on the left
+    if (back && cur <= 2 && cur > 0) L = 1 - smooth(.03, .5, p);     // front cover lifts off the left
+    if (!back && cur >= N - 3 && cur < N - 1) Rr = 1 - smooth(.03, .5, p);   // back cover lifts off the right
+    if (back && cur >= N - 1) Rr = smooth(.5, .97, p);               // back cover lands on the right
+    if (L !== null) gsap.set([caseL, eL], { opacity: L });
+    if (Rr !== null) gsap.set([caseR, eR], { opacity: Rr });
+  }
+  gsap.ticker.add(syncBoards);
 
   function ui() {
     const s = spreadOf(cur), ch = chapterOf(s);
@@ -528,6 +554,7 @@
     // the soft rustle of paper lifting under the hand; the turn itself sounds when the page is let go
     if (st === 'user_fold' && lastState !== 'user_fold') { play('grab', .32, .95 + Math.random() * .1); hideHint(); }
     if (st === 'flipping') hideHint();
+    if (st === 'read') { was = { L: !isPortrait() && cur > 0, R: cur < N - 1, eL: !isPortrait() && cur > 0, eR: cur < N - 1 }; layout(true, cur, .35); }
     lastState = st;
   });
   pf.on('changeOrientation', () => { ui(); layout(false); });
@@ -600,12 +627,58 @@
     if (cur === 0 || cur >= N - 1 || isPortrait()) return [cur];
     const a = cur % 2 ? cur : cur - 1; return [a, a + 1];
   }
+  // fit-to-screen view with real zooming: z is the scale over the fitted size, (tx, ty) the offset of the spread's centre
+  const Z = { z: 1, tx: 0, ty: 0, w: 0, h: 0 };
+  function zApply(anim) {
+    const maxX = Math.max(0, (Z.w * Z.z - innerWidth) / 2 + 40), maxY = Math.max(0, (Z.h * Z.z - innerHeight) / 2 + 40);
+    Z.tx = Math.max(-maxX, Math.min(maxX, Z.tx)); Z.ty = Math.max(-maxY, Math.min(maxY, Z.ty));
+    zoom.classList.toggle('zoomed', Z.z > 1.01);
+    gsap.to(zimgs, { x: -Z.w * Z.z / 2 + Z.tx, y: -Z.h * Z.z / 2 + Z.ty, scale: Z.z, duration: anim ? .45 : 0, ease: 'power3.out', overwrite: true });
+  }
+  function zFit() {
+    const n = zimgs.children.length, ar = n * 842 / 595;
+    const aw = innerWidth - 40, ah = innerHeight - 150;
+    Z.w = Math.min(aw, ah * ar); Z.h = Z.w / ar;
+    zimgs.style.width = Z.w + 'px'; zimgs.style.height = Z.h + 'px';
+  }
+  function zTo(z, cx = innerWidth / 2, cy = innerHeight / 2, anim = true) {   // zoom toward a screen point
+    z = Math.max(1, Math.min(5, z));
+    const k = z / Z.z, ox = cx - innerWidth / 2, oy = cy - innerHeight / 2;
+    Z.tx = ox - (ox - Z.tx) * k; Z.ty = oy - (oy - Z.ty) * k; Z.z = z;
+    if (z === 1) { Z.tx = 0; Z.ty = 0; }
+    zApply(anim);
+  }
   $('zm').onclick = () => {
-    zimgs.innerHTML = visiblePages().map(p => `<img src="pages/hi/${pad2(p)}.webp" alt="${imgs[p].alt}">`).join('');
-    zoom.classList.add('open');
-    gsap.fromTo(zimgs, { opacity: 0, scale: .97 }, { opacity: 1, scale: 1, duration: .4, ease: 'power3.out' });
-    requestAnimationFrame(() => { zoom.scrollLeft = (zimgs.scrollWidth - innerWidth) / 2; });
+    const pages = visiblePages();
+    zimgs.className = 'imgs' + (pages.length === 1 ? ' one' : '');
+    zimgs.innerHTML = pages.map(p => `<img src="pages/hi/${pad2(p)}.webp" alt="${imgs[p].alt}" draggable="false">`).join('');
+    zoom.classList.add('open'); Z.z = 1; Z.tx = 0; Z.ty = 0; zFit(); zApply(false);
+    gsap.fromTo(zimgs, { opacity: 0 }, { opacity: 1, duration: .4, ease: 'power2.out' });
   };
+  addEventListener('resize', () => { if (zoom.classList.contains('open')) { zFit(); zApply(false); } });
+  zoom.addEventListener('wheel', e => { e.preventDefault(); zTo(Z.z * Math.exp(-e.deltaY * .0018), e.clientX, e.clientY, false); }, { passive: false });
+  zoom.addEventListener('dblclick', e => { if (e.target.closest('button')) return; zTo(Z.z > 1.2 ? 1 : 2.6, e.clientX, e.clientY); });
+  $('zin').onclick = () => zTo(Z.z * 1.6); $('zout').onclick = () => zTo(Z.z / 1.6);
+  const ptrs = new Map(); let pinch = null, lastTap = 0;
+  zoom.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    zoom.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    zoom.classList.add('drag');
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: Z.z }; }
+    if (e.pointerType === 'touch' && ptrs.size === 1) {           // double-tap to zoom on phones
+      const now = performance.now(); if (now - lastTap < 300) zTo(Z.z > 1.2 ? 1 : 2.6, e.clientX, e.clientY); lastTap = now;
+    }
+  });
+  zoom.addEventListener('pointermove', e => {
+    const prev = ptrs.get(e.pointerId); if (!prev) return;
+    const cur2 = { x: e.clientX, y: e.clientY }; ptrs.set(e.pointerId, cur2);
+    if (pinch && ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      zTo(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2, false);
+    } else if (ptrs.size === 1 && Z.z > 1) { Z.tx += cur2.x - prev.x; Z.ty += cur2.y - prev.y; zApply(false); }
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) zoom.classList.remove('drag'); };
+  zoom.addEventListener('pointerup', up); zoom.addEventListener('pointercancel', up);
   function closeZoom() { gsap.to(zimgs, { opacity: 0, duration: .18, onComplete: () => zoom.classList.remove('open') }); }
   $('zx').onclick = closeZoom;
 
