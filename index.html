@@ -37,23 +37,18 @@
 
   #stage{position:fixed;left:0;right:0;top:clamp(66px,10vh,96px);bottom:clamp(96px,13vh,122px);z-index:1;
     display:flex;align-items:center;justify-content:center}
-  /* self-healing drafting mat: centimetre grid, 5 cm major lines, edge rulers */
-  #pad{position:absolute;border-radius:10px;pointer-events:none;--c:20px;
-    background:
-      linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px) calc(var(--ox) - .5px) 0/calc(var(--c)*5) 100%,
-      linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px) 0 calc(var(--oy) - .5px)/100% calc(var(--c)*5),
-      linear-gradient(90deg,rgba(255,255,255,.065) 0 1px,transparent 1px) calc(var(--ox) - .5px) 0/var(--c) 100%,
-      linear-gradient(0deg,rgba(255,255,255,.065) 0 1px,transparent 1px) 0 calc(var(--oy) - .5px)/100% var(--c),
-      radial-gradient(ellipse 80% 90% at 34% 26%,rgba(255,240,215,.1),transparent 70%),
-      #24332c;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 4px rgba(0,0,0,.4),
-      0 26px 50px -12px rgba(0,0,0,.65),0 6px 14px rgba(0,0,0,.45)}
-  #pad::before{content:"";position:absolute;inset:0;border-radius:inherit;
-    background:url(tex/paper.webp) center/300px auto repeat;mix-blend-mode:soft-light;opacity:.5}
-  #pad::after{content:"";position:absolute;inset:calc(var(--c)*.9);border:1px solid rgba(255,255,255,.22);border-radius:2px}
-  #pad .nums{position:absolute;inset:0;font-family:var(--mono);font-size:max(7px,calc(var(--c)*.36));color:rgba(255,255,255,.45);letter-spacing:0}
+  /* black leather desk pad with a stitched edge */
+  #pad{position:absolute;border-radius:14px;pointer-events:none;--c:20px;
+    background:url(tex/leather.webp) center/520px auto repeat,#111;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -2px 6px rgba(0,0,0,.6),
+      0 30px 60px -10px rgba(0,0,0,.7),0 8px 18px rgba(0,0,0,.5)}
+  #pad::before{content:"";position:absolute;inset:11px;border-radius:8px;
+    border:1.5px dashed rgba(224,200,160,.3);box-shadow:0 1px 0 rgba(0,0,0,.6)}
+  #pad::after{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:radial-gradient(ellipse 70% 80% at 35% 30%,rgba(255,225,185,.12),transparent 70%)}
+  #pad .nums{display:none;position:absolute;inset:0;font-family:var(--mono);font-size:max(7px,calc(var(--c)*.36));color:rgba(255,255,255,.45);letter-spacing:0}
   #pad .nums span{position:absolute;transform:translate(-50%,-50%)}
-  #pad .ang{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #pad .ang{display:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 
   /* drafting tools lying on the desk (decoration) */
   .tool{position:absolute;pointer-events:none;filter:drop-shadow(0 calc(var(--c)*.4) calc(var(--c)*.3) rgba(0,0,0,.5))}
@@ -64,9 +59,9 @@
   .case,.edge,.floor{position:absolute;pointer-events:none;opacity:0}
   .floor{border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(8px)}
   /* linen-bound boards behind the paper */
-  .case{border-radius:5px;
+  .case{border-radius:6px;
     background:linear-gradient(90deg,rgba(255,255,255,.06),transparent 6%,transparent 94%,rgba(255,255,255,.05)),url(tex/linen.webp) center/260px auto repeat,#2a2622;
-    box-shadow:0 0 0 1px rgba(0,0,0,.5),0 34px 50px -16px rgba(0,0,0,.9),0 10px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+    box-shadow:0 0 0 1px rgba(0,0,0,.55),0 2px 0 #1b1815,0 4px 0 #141210,0 5px 0 rgba(0,0,0,.6),0 34px 50px -16px rgba(0,0,0,.9),0 12px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 2px rgba(255,255,255,.03)}
   /* the page block's edge: many fine sheets */
   .edge{background:
       linear-gradient(180deg,rgba(255,255,255,.18),transparent 30%,rgba(0,0,0,.12)),
@@ -90,6 +85,8 @@
   .portrait .page.lp::after{background:linear-gradient(90deg,rgba(0,0,0,.24) 0,rgba(0,0,0,.07) 2.5%,transparent 8%)}
   /* covers: laminated board with a soft sheen and a hinge groove */
   .page.hard .grain{opacity:.35}
+  /* thick laminated board: bevelled edges and a pressed rim */
+  .page.hard{box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25),inset 0 -3px 4px rgba(0,0,0,.22),inset -3px 0 4px rgba(0,0,0,.12)}
   .page.hard::after{background:
       linear-gradient(90deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.05) 2.2%,rgba(255,255,255,.22) 2.8%,transparent 3.6%,transparent 96%,rgba(0,0,0,.08)),
       linear-gradient(118deg,rgba(255,255,255,.18),transparent 38%,transparent 70%,rgba(0,0,0,.06))}
@@ -183,7 +180,7 @@
     .ic.big{width:44px;height:44px}
     .chap{font-size:11px;letter-spacing:.1em}
     .tb-row{flex-direction:column;align-items:center;gap:2px}
-    #pad{border-radius:8px}
+    #pad{border-radius:10px} #pad::before{inset:7px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -248,8 +245,8 @@
   <div class="imgs" id="zimgs"></div>
 </div>
 
-<script src="vendor/gsap.min.js"></script>
-<script src="vendor/page-flip.browser.js"></script>
+<script src="vendor/gsap.min.js?v=8"></script>
+<script src="vendor/page-flip.browser.js?v=8"></script>
 <script>
 (() => {
   const N = 80, S = 40;                 // 80 pages, 40 spreads (+ the closed cover)
@@ -286,15 +283,6 @@
     const ox = Math.round(c * .9), oy = Math.round(c * .9);
     padEl.style.setProperty('--c', c + 'px');
     padEl.style.setProperty('--ox', ox + 'px'); padEl.style.setProperty('--oy', oy + 'px');
-    let n = '';
-    for (let k = 0, x = ox; x < W - c * .5; k += 5, x += 5 * c) n += `<span style="left:${x}px;top:${oy * .48}px">${k}</span>`;
-    for (let k = 5, y = oy + 5 * c; y < H - c * .5; k += 5, y += 5 * c) n += `<span style="left:${ox * .45}px;top:${y}px">${k}</span>`;
-    $('nums').innerHTML = n;
-    // 45° and 60° guide lines from the bottom-left corner, like a printed mat
-    const L = Math.min(W, H) * .5, a = 'stroke="rgba(255,255,255,.14)" stroke-width="1" fill="none"';
-    $('ang').innerHTML = `<path d="M${ox} ${H - oy} l${L} ${-L}" ${a}/><path d="M${ox} ${H - oy} l${L * .58} ${-L}" ${a}/>
-      <path d="M${ox + L * .35} ${H - oy} A${L * .35} ${L * .35} 0 0 0 ${ox + L * .35 * .707} ${H - oy - L * .35 * .707}" ${a}/>
-      <text x="${ox + L * .37}" y="${H - oy - L * .1}" fill="rgba(255,255,255,.35)" font-family="IBM Plex Mono" font-size="${Math.max(7, c * .34)}">45°</text>`;
     placeTools(W, H, c, narrow);
   }
   function svgScale(len) {      // triangular architect's scale ruler, 1:100 / 1:50 faces
@@ -389,7 +377,6 @@
     const d = document.createElement('div');
     const hard = i === 0 || i === N - 1;
     d.className = 'page ' + (hard ? 'hard' + (i === N - 1 ? ' back' : '') : (i % 2 ? 'lp' : 'rp'));
-    if (hard) d.dataset.density = 'hard';
     const img = new Image();
     img.alt = i === 0 ? 'Cover — Architecture Portfolio, Osama Smaik'
             : i === N - 1 ? 'Thank you — Osama Smaik, contact details' : `Portfolio page ${i}`;
@@ -467,12 +454,12 @@
     if (portrait) { left = r.left + pw; width = pw; }
     else if (at === 0) { left = r.left + pw; width = pw; dx = -pw / 2; }
     else if (at >= N - 1) { width = pw; dx = pw / 2; }
-    const T = Math.max(3, Math.min(15, pw * .022));
+    const T = Math.max(4, Math.min(18, pw * .026));
     const done = at / (N - 1);
     const wl = portrait ? 0 : T * done, wr = portrait ? T * .6 : T * (1 - done);
     const d = animate && !reduce ? dur : 0;
     const showL = !portrait && at > 0, showR = at < N - 1;
-    const m = Math.max(4, pw * .014);
+    const m = Math.max(6, pw * .024);            // board overhang: thicker covers
     gsap.to(shift, { x: dx, duration: d, ease });
     gsap.to(caseEl, { left: left - m - (showL ? wl : 0), top: top - m, width: width + 2 * m + (showL ? wl : 0) + (showR ? wr : 0), height: H + 2 * m, opacity: 1, duration: d, ease });
     gsap.to(eL, { left: left - wl, top: top + 1.5, width: wl, height: H - 2, opacity: showL ? 1 : 0, duration: d, ease });
