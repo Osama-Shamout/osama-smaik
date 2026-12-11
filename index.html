@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Osama Smaik — Architecture Portfolio</title>
 <meta name="description" content="Architecture portfolio of Osama Smaik, architectural designer in Amman, Jordan. Leaf through the book: BIM design, interiors, villas and commercial projects.">
-<meta name="theme-color" content="#101211">
+<meta name="theme-color" content="#120d0a">
 <meta property="og:title" content="Osama Smaik — Architecture Portfolio">
 <meta property="og:description" content="Leaf through the architecture portfolio of Osama Smaik, Amman, Jordan.">
 <meta property="og:image" content="https://osama-smaik.web.app/og.jpg">
@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="tex/concrete.webp">
+<link rel="preload" as="image" href="tex/wood.webp">
 <style>
   :root{
     --ink:#f1ebe0; --muted:rgba(241,235,224,.58); --faint:rgba(241,235,224,.16);
-    --gold:#e0644a; --bg:#101211;
+    --gold:#c9a46a; --bg:#120d0a;
     --ease:cubic-bezier(.22,1,.36,1);
     --mono:"IBM Plex Mono",ui-monospace,monospace;
   }
@@ -28,24 +28,28 @@
     font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 
   /* ---------- the desk: walnut, lit by a warm lamp from the top-left ---------- */
-  #desk{position:fixed;inset:0;z-index:0;background:url(tex/concrete.webp) center/900px auto repeat,#2b2d2c}
+  #desk{position:fixed;inset:0;z-index:0;background:url(tex/wood.webp) center/760px auto repeat,#2a1a10}
   #desk::after{content:"";position:absolute;inset:0;
     background:
-      radial-gradient(ellipse 75% 70% at 32% 28%, rgba(255,236,205,.16), transparent 65%),
-      radial-gradient(ellipse 120% 100% at 50% 45%, transparent 45%, rgba(6,7,7,.8) 100%),
-      linear-gradient(rgba(8,9,9,.2),rgba(8,9,9,.2))}
+      radial-gradient(ellipse 70% 65% at 34% 26%, rgba(255,205,140,.24), transparent 66%),
+      radial-gradient(ellipse 120% 100% at 50% 45%, transparent 45%, rgba(10,5,2,.84) 100%),
+      linear-gradient(rgba(20,10,4,.18),rgba(20,10,4,.18))}
 
   #stage{position:fixed;left:0;right:0;top:clamp(66px,10vh,96px);bottom:clamp(96px,13vh,122px);z-index:1;
     display:flex;align-items:center;justify-content:center}
-  /* black leather desk pad with a stitched edge */
-  #pad{position:absolute;border-radius:14px;pointer-events:none;--c:20px;
-    background:url(tex/leather.webp) center/520px auto repeat,#111;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -2px 6px rgba(0,0,0,.6),
-      0 30px 60px -10px rgba(0,0,0,.7),0 8px 18px rgba(0,0,0,.5)}
-  #pad::before{content:"";position:absolute;inset:11px;border-radius:8px;
-    border:1.5px dashed rgba(224,200,160,.3);box-shadow:0 1px 0 rgba(0,0,0,.6)}
-  #pad::after{content:"";position:absolute;inset:0;border-radius:inherit;
-    background:radial-gradient(ellipse 70% 80% at 35% 30%,rgba(255,225,185,.12),transparent 70%)}
+  /* green leather desk mat: gold-tooled border, cream stitching, a faint embossed 5 cm grid */
+  #pad{position:absolute;border-radius:16px;pointer-events:none;--c:20px;
+    background:
+      linear-gradient(90deg,rgba(0,0,0,.16) 0 1px,rgba(255,255,255,.035) 1px 2px,transparent 2px) calc(var(--ox) - .5px) 0/calc(var(--c)*5) 100%,
+      linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,rgba(255,255,255,.035) 1px 2px,transparent 2px) 0 calc(var(--oy) - .5px)/100% calc(var(--c)*5),
+      url(tex/leather-green.webp) center/560px auto repeat,#1b3328;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.35),
+      0 3px 0 #0f1d16,0 30px 60px -10px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.5)}
+  #pad::before{content:"";position:absolute;inset:9px;border-radius:10px;
+    border:1.5px dashed rgba(236,222,190,.5);filter:drop-shadow(0 1px 0 rgba(0,0,0,.55))}
+  #pad::after{content:"";position:absolute;inset:18px;border-radius:5px;
+    box-shadow:0 0 0 1px rgba(214,178,110,.55),0 0 0 4px transparent,0 0 0 5px rgba(214,178,110,.32),inset 0 1px 0 rgba(0,0,0,.4);
+    background:radial-gradient(ellipse 70% 80% at 34% 26%,rgba(255,225,170,.12),transparent 70%)}
   #pad .nums{display:none;position:absolute;inset:0;font-family:var(--mono);font-size:max(7px,calc(var(--c)*.36));color:rgba(255,255,255,.45);letter-spacing:0}
   #pad .nums span{position:absolute;transform:translate(-50%,-50%)}
   #pad .ang{display:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -74,7 +78,7 @@
     transition:filter .5s var(--ease);background:#efebe3}
   .page img.blur{filter:blur(6px)}
   /* real paper grain over every printed page */
-  .page .grain{position:absolute;inset:0;pointer-events:none;background:url(tex/paper.webp) center/420px auto repeat;mix-blend-mode:multiply;opacity:.5}
+  .page .grain{position:absolute;inset:0;pointer-events:none;background:url(tex/paper.webp) center/420px auto repeat;mix-blend-mode:multiply;opacity:.22}
   .page::after{content:"";position:absolute;inset:0;pointer-events:none}
   .page.lp::after{background:
       linear-gradient(270deg,rgba(0,0,0,.32) 0,rgba(0,0,0,.1) 2.4%,rgba(255,255,255,.1) 4.5%,transparent 10%),
@@ -153,7 +157,7 @@
   #menu button{width:100%;display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;gap:8px;text-align:left;
     padding:11px 10px;border-radius:8px;transition:background-color .15s}
   #menu button:hover,#menu button:focus-visible{background:rgba(255,255,255,.07);outline:none}
-  #menu button.on{background:rgba(224,100,74,.14)}
+  #menu button.on{background:rgba(201,164,106,.16)}
   #menu .n{font-family:var(--mono);font-size:11px;color:var(--gold)}
   #menu .t{font-size:13px;letter-spacing:.02em;text-wrap:balance}
   #menu .p{font-family:var(--mono);font-size:10px;color:var(--muted)}
@@ -180,7 +184,7 @@
     .ic.big{width:44px;height:44px}
     .chap{font-size:11px;letter-spacing:.1em}
     .tb-row{flex-direction:column;align-items:center;gap:2px}
-    #pad{border-radius:10px} #pad::before{inset:7px}
+    #pad{border-radius:12px} #pad::before{inset:6px} #pad::after{inset:12px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -245,8 +249,8 @@
   <div class="imgs" id="zimgs"></div>
 </div>
 
-<script src="vendor/gsap.min.js?v=8"></script>
-<script src="vendor/page-flip.browser.js?v=8"></script>
+<script src="vendor/gsap.min.js?v=9"></script>
+<script src="vendor/page-flip.browser.js?v=9"></script>
 <script>
 (() => {
   const N = 80, S = 40;                 // 80 pages, 40 spreads (+ the closed cover)
@@ -401,31 +405,35 @@
     for (let k = -8; k <= -4; k++) load(p + k, false);
   }
 
-  // ---------- sound: recorded paper (Mixkit), at half volume ----------
+  // ---------- sound: recorded paper (Pixabay), at half volume, decoded before the first click ----------
+  const SND = ['turn1', 'turn2', 'turn3', 'turn4', 'grab', 'riffle'];
   let ac = null, master = null; const buf = {};
-  function audio() {
-    if (!ac) {
-      try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
-      master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination);
-      ['turn1', 'turn2', 'turn3', 'turn4', 'cover'].forEach(n => fetch(`sound/${n}.mp3`).then(r => r.arrayBuffer())
-        .then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(b => { buf[n] = b; }).catch(() => {}));
-    }
-    if (ac.state === 'suspended') ac.resume();
-    return ac;
-  }
-  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, audio, { once: true, passive: true }));
-  let lastName = '';
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = .5;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 8500;   // soft, papery, no hiss
+    master.connect(lp).connect(ac.destination);
+    SND.forEach(n => fetch(`sound/${n}.mp3?v=9`).then(r => r.arrayBuffer())
+      .then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(b => { buf[n] = b; }).catch(() => {}));
+  } catch (e) { ac = null; }
+  const unlock = () => { if (ac && ac.state !== 'running') ac.resume().catch(() => {}); };
+  ['pointerdown', 'keydown', 'touchstart', 'touchend', 'click'].forEach(ev => addEventListener(ev, unlock, { passive: true, capture: true }));
   function play(name, vol = 1, rate = 1) {
-    if (!ac || ac.state !== 'running' || !buf[name]) return;
+    if (!ac || !buf[name]) return;
+    unlock();
     const s = ac.createBufferSource(), g = ac.createGain();
-    s.buffer = buf[name]; s.playbackRate.value = rate; g.gain.value = vol;
-    s.connect(g).connect(master); s.start();
+    s.buffer = buf[name]; s.playbackRate.value = rate;
+    g.gain.value = vol;
+    s.connect(g).connect(master); s.start(ac.currentTime + .005);
   }
-  function turnSound(hard, v = 1) {
-    if (hard) return play('cover', .9 * v, .92 + Math.random() * .06);
-    const pool = ['turn1', 'turn2', 'turn3', 'turn4'].filter(n => n !== lastName);
-    lastName = pool[Math.random() * pool.length | 0];
-    play(lastName, .85 * v, (v < 1 ? 1.08 : .94) + Math.random() * .1);
+  let lastName = '';
+  // a turn: the clip is stretched to last as long as the page takes to fall
+  function turnSound(ms, cover) {
+    const pool = (cover ? ['turn3', 'turn4'] : ['turn1', 'turn2', 'turn3', 'turn4']).filter(n => n !== lastName);
+    const name = lastName = pool[Math.random() * pool.length | 0];
+    if (!buf[name]) return;
+    const rate = Math.max(.92, Math.min(1.1, buf[name].duration / (ms / 1000 + .12)));   // stays natural: never more than ±10%
+    play(name, cover ? 1 : .9, (cover ? .94 : 1) * rate * (.98 + Math.random() * .04));
   }
 
   // ---------- book ----------
@@ -452,8 +460,8 @@
     const pw = r.pageWidth, H = r.height, top = r.top;
     let left = r.left, width = r.width, dx = 0;
     if (portrait) { left = r.left + pw; width = pw; }
-    else if (at === 0) { left = r.left + pw; width = pw; dx = -pw / 2; }
-    else if (at >= N - 1) { width = pw; dx = pw / 2; }
+    else if (at === 0) { left = r.left + pw; width = pw; }
+    else if (at >= N - 1) { width = pw; }
     const T = Math.max(4, Math.min(18, pw * .026));
     const done = at / (N - 1);
     const wl = portrait ? 0 : T * done, wr = portrait ? T * .6 : T * (1 - done);
@@ -487,18 +495,17 @@
     const at = isPortrait() ? Math.max(0, Math.min(N - 1, cur + (back ? -1 : 1)))
       : back ? (cur <= 2 ? 0 : cur >= N - 1 ? N - 3 : cur - 2) : (cur === 0 ? 1 : cur >= N - 3 ? N - 1 : cur + 2);
     layout(true, at, Math.max(.35, ms / 1000), 'sine.inOut');
+    const cover = (back ? cur <= 2 : cur === 0) || (back ? cur >= N - 1 : cur >= N - 3);
+    if (!riffle) turnSound(ms, cover);
+    else if (riffle.n % 2 === 1 || ms > 500) play(ms > 500 ? 'turn1' : 'riffle', ms > 500 ? .8 : .42, 1.05 + Math.random() * .15);
   });
   pf.on('flip', e => { cur = e.data; if (riffle) setTimeout(riffle.step, 30); around(cur); ui(); layout(true, cur, .6); });   // no-op when the glide already got there
   let lastState = 'read';
   pf.on('changeState', e => {
     const st = e.data;
-    // one sound when the paper starts to move: grabbed by hand, or a click/key starts the turn
-    if ((st === 'user_fold' && lastState !== 'user_fold') || (st === 'flipping' && lastState !== 'user_fold' && lastState !== 'flipping')) {
-      const p = pf.getCurrentPageIndex(), hard = p === 0 || p >= N - 2;
-      if (!riffle) turnSound(hard);
-      else if (hard || riffle.n % 3 === 1) turnSound(hard, .5);   // a quieter riffle, not 40 overlapping sounds
-      hideHint();
-    }
+    // the soft rustle of paper lifting under the hand; the turn itself sounds when the page is let go
+    if (st === 'user_fold' && lastState !== 'user_fold') { play('grab', .32, .95 + Math.random() * .1); hideHint(); }
+    if (st === 'flipping') hideHint();
     lastState = st;
   });
   pf.on('changeOrientation', () => { ui(); layout(false); });
@@ -587,7 +594,7 @@
   const lt = $('lt');
   lt.innerHTML = lt.textContent.split('').map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
   gsap.from('#lt span', { opacity: 0, y: 14, filter: 'blur(6px)', stagger: .045, duration: .9, ease: 'power3.out' });
-  const first = [`pages/${HI}/00.webp`, 'pages/lo/01.webp', 'pages/lo/02.webp', 'tex/concrete.webp', 'tex/linen.webp', 'tex/paper.webp']
+  const first = [`pages/${HI}/00.webp`, 'pages/lo/01.webp', 'pages/lo/02.webp', 'tex/wood.webp', 'tex/leather-green.webp', 'tex/linen.webp', 'tex/paper.webp']
     .map(src => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = src; }));
   let loaded = 0; first.forEach(p => p.then(() => gsap.to('#lb', { scaleX: ++loaded / first.length, duration: .4, ease: 'power2.out' })));
   Promise.all([...first, new Promise(r => setTimeout(r, reduce ? 150 : 1000))]).then(() => {

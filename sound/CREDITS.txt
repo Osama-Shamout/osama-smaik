@@ -1,2 +1,7 @@
-Page-turn sounds: Mixkit (https://mixkit.co/free-sound-effects/page/), Mixkit Sound Effects Free License.
-Sources: "Single book paging" (1101), "Paper magazine paging" (1100), "Big paper page turn" (1105).
+Page sounds from Pixabay (https://pixabay.com/sound-effects/), Pixabay Content License (free to use, no attribution required).
+ turn1 = Book Turn Page 2 (92381) [p4]
+ turn2 = Book Turn Page 1 (107847) [p7]
+ turn3 = Page Turn 1 (90404) [p6]
+ turn4 = Page Turn (503579) [p10]
+ grab   = PageTurn (102978) [p8]
+ riffle = Turn a Page (336933) [p1]
